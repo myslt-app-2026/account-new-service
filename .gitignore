@@ -1,0 +1,8 @@
+.dart_tool/
+.flutter-plugins*
+.pub-cache/
+build/
+.env
+.env.*
+.idea/
+android/local.properties
