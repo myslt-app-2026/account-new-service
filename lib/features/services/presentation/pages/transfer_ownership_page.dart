@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/mock/mock_data.dart';
-import '../../../connections/data/models/connection_model.dart';
-import '../../../new_connection/data/nic_utils.dart';
+import '../../../../core/models/connection_model.dart';
+import '../../../../core/utils/nic_utils.dart';
 import '../../data/service_request_repository.dart';
 import '../widgets/request_widgets.dart';
 

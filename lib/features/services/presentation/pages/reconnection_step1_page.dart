@@ -3,15 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../core/mock/mock_data.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../features/bill/data/models/bill_model.dart';
-import '../../../../features/bill/providers/bill_provider.dart';
-import '../../../../features/home/providers/home_provider.dart';
-import '../../../../features/profile/providers/profile_provider.dart';
+import '../../../../core/models/bill_model.dart';
+import '../../../../core/providers/mock_providers.dart';
 import '../widgets/request_widgets.dart';
 import 'reconnection_step2_page.dart';
-import 'reconnection_step3_page.dart';
 
 const sltBlue = Color(0xFF0062C6);
 const sltNavy = Color(0xFF0753AD);

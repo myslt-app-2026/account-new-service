@@ -5,7 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/mock/mock_data.dart';
-import '../../../connections/data/models/connection_model.dart';
+import '../../../../core/models/connection_model.dart';
 import '../../data/service_request_repository.dart';
 import '../widgets/request_widgets.dart';
 

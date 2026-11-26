@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
-import '../../../connections/data/models/connection_model.dart';
+import '../../../../core/models/connection_model.dart';
 
 // ─── Colours taken from the MySLT prototype ────────────────────────────────
 const Color kReqBlue = Color(0xFF0055A2); // header, panel, buttons, text

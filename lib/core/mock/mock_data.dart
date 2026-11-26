@@ -1,8 +1,8 @@
-import '../../features/auth/domain/entities/user_entity.dart';
-import '../../features/home/data/models/account_summary_model.dart';
-import '../../features/bill/data/models/bill_model.dart';
+import '../models/user_model.dart';
+import '../models/account_summary_model.dart';
+import '../models/bill_model.dart';
 import '../../features/packages/data/models/package_model.dart';
-import '../../features/connections/data/models/connection_model.dart';
+import '../models/connection_model.dart';
 abstract final class MockData {
 static const UserEntity currentUser = UserEntity(
     id: 'usr_001',
