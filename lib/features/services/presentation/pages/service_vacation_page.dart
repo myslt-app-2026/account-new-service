@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/mock/mock_data.dart';
 import '../../../../core/models/connection_model.dart';
+import '../../../../core/router/app_router.dart';
 import '../../data/service_request_repository.dart';
 import '../widgets/request_widgets.dart';
 
@@ -70,6 +71,9 @@ class _ServiceVacationPageState extends ConsumerState<ServiceVacationPage> {
     if (_start != null && _end!.isBefore(_start!)) {
       return 'End date must be after the start date';
     }
+    if (_start != null && _end!.difference(_start!).inDays > 122) {
+      return 'Maximum vacation period is 4 months';
+    }
     return null;
   }
 
@@ -82,6 +86,7 @@ class _ServiceVacationPageState extends ConsumerState<ServiceVacationPage> {
       final ok = _start != null &&
           _end != null &&
           !_end!.isBefore(_start!) &&
+          _end!.difference(_start!).inDays <= 122 &&
           _reason != null;
       if (ok) {
         ref.read(serviceRequestRepositoryProvider).sendOtp();
@@ -128,7 +133,7 @@ class _ServiceVacationPageState extends ConsumerState<ServiceVacationPage> {
       if (!mounted) return;
       setState(() => _busy = false);
       await showSubmittedDialog(context, reference);
-      if (mounted) context.pop();
+      if (mounted) context.go(AppRoutes.services);
     } catch (_) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -218,7 +223,7 @@ class _ServiceVacationPageState extends ConsumerState<ServiceVacationPage> {
         MapEntry('Period',
             '${_start == null ? '-' : fmt.format(_start!)} to ${_end == null ? '-' : fmt.format(_end!)}'),
         MapEntry('Reason', _reason ?? '-'),
-        const MapEntry('Fee', 'To be confirmed'),
+        const MapEntry('Fee', 'Rs. 500 + govt. taxes (one-time)'),
       ],
       otp: _otp,
       otpError: _otpError,
