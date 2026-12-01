@@ -59,7 +59,7 @@ void main() {
     expect(find.text('Service Vacation Terms & Conditions'), findsNothing);
   });
 
-  testWidgets('navigates from conditions page to application flow',
+  testWidgets('navigates from conditions page to Step 1 of 6 user details page',
       (tester) async {
     appRouter.go(AppRoutes.serviceVacation);
     await tester.pumpWidget(
@@ -76,7 +76,15 @@ void main() {
     await tester.tap(find.text('Start Application'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Step 1 of 3'), findsOneWidget);
-    expect(find.text('Select the service'), findsOneWidget);
+    expect(find.text('Step 1 of 6'), findsOneWidget);
+    expect(find.text('Your details'), findsOneWidget);
+    expect(find.text("Verify it's you"), findsOneWidget);
+    expect(find.text('Telephone number'), findsOneWidget);
+    expect(find.text('Customer name / Company name'), findsOneWidget);
+    expect(find.text('Address'), findsOneWidget);
+    expect(find.text('NIC / Business Registration number'), findsOneWidget);
+    expect(find.text('Registered mobile number'), findsOneWidget);
+    expect(find.text('Customer email address'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 }
