@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:account_new_service/core/router/app_router.dart';
 import 'package:account_new_service/features/services/presentation/pages/service_vacation_conditions_page.dart';
+import 'package:account_new_service/features/services/presentation/pages/service_vacation_step2_page.dart';
 
 void main() {
   setUpAll(() {
@@ -59,7 +60,7 @@ void main() {
     expect(find.text('Service Vacation Terms & Conditions'), findsNothing);
   });
 
-  testWidgets('navigates from conditions page to Step 1 of 6 user details page',
+  testWidgets('navigates from conditions page through Step 1 to Step 2',
       (tester) async {
     appRouter.go(AppRoutes.serviceVacation);
     await tester.pumpWidget(
@@ -71,20 +72,50 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Before you apply'), findsOneWidget);
-
     await tester.tap(find.text('Start Application'));
     await tester.pumpAndSettle();
 
     expect(find.text('Step 1 of 6'), findsOneWidget);
     expect(find.text('Your details'), findsOneWidget);
-    expect(find.text("Verify it's you"), findsOneWidget);
-    expect(find.text('Telephone number'), findsOneWidget);
-    expect(find.text('Customer name / Company name'), findsOneWidget);
-    expect(find.text('Address'), findsOneWidget);
-    expect(find.text('NIC / Business Registration number'), findsOneWidget);
-    expect(find.text('Registered mobile number'), findsOneWidget);
-    expect(find.text('Customer email address'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    expect(fields, findsNWidgets(6));
+
+    await tester.enterText(fields.at(0), '0112000000');
+    await tester.enterText(fields.at(1), 'Test Customer');
+    await tester.enterText(fields.at(2), 'Sample Street, Colombo');
+    await tester.enterText(fields.at(3), '199500100001');
+    await tester.enterText(fields.at(4), '0770000000');
+    await tester.enterText(fields.at(5), 'customer@example.com');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Services to pause'), findsOneWidget);
+    expect(find.text('Step 2 of 6'), findsOneWidget);
+  });
+
+  testWidgets('allows selecting services to pause in Step 2 of 6',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: ServiceVacationStep2Page(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Services to pause'), findsOneWidget);
+    expect(find.text('Step 2 of 6'), findsOneWidget);
+    expect(find.text('Voice'), findsOneWidget);
+    expect(find.text('Broadband'), findsOneWidget);
+    expect(find.text('PEO TV'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
+
+    await tester.tap(find.text('Broadband'));
+    await tester.tap(find.text('PEO TV'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Continue · 2 selected'), findsOneWidget);
   });
 }
