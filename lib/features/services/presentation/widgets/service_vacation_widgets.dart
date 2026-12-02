@@ -47,202 +47,9 @@ class ServiceVacationDraft {
   final String email;
 }
 
-/// Real MySLT #0055A2 top header with ring and diagonal stripe accents.
+/// Clean MySLT #0055A2 sub-page header matching the production Complaint bar.
 class ServiceVacationTopBar extends StatelessWidget {
   const ServiceVacationTopBar({
-    super.key,
-    required this.onNotificationTap,
-    required this.onProfileTap,
-  });
-
-  final VoidCallback onNotificationTap;
-  final VoidCallback onProfileTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final topInset = MediaQuery.of(context).padding.top;
-    return Container(
-      width: double.infinity,
-      color: ServiceVacationColors.blue,
-      child: ClipRect(
-        child: Stack(
-          children: [
-            // Decorative ring in top right (matches Complaint header)
-            Positioned(
-              right: 48,
-              top: topInset - 14,
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: ServiceVacationColors.lightStripe
-                        .withValues(alpha: 0.7),
-                    width: 8,
-                  ),
-                ),
-              ),
-            ),
-            // Decorative light-blue diagonal stripe in top right
-            Positioned(
-              right: 8,
-              top: topInset + 4,
-              child: Transform.rotate(
-                angle: -0.95,
-                child: Container(
-                  width: 56,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    color: ServiceVacationColors.lightStripe
-                        .withValues(alpha: 0.75),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-            ),
-            // Decorative left bottom green accent dot & stripes
-            Positioned(
-              left: 10,
-              bottom: 6,
-              child: Container(
-                width: 10,
-                height: 10,
-                decoration: const BoxDecoration(
-                  color: ServiceVacationColors.brandGreen,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            Positioned(
-              left: 34,
-              bottom: 2,
-              child: Transform.rotate(
-                angle: -0.9,
-                child: Container(
-                  width: 30,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: ServiceVacationColors.lightStripe
-                        .withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(16, topInset + 10, 12, 14),
-              child: Row(
-                children: [
-                  const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CustomPaint(painter: _WhiteBrandStripesPainter()),
-                  ),
-                  const SizedBox(width: 8),
-                  RichText(
-                    text: TextSpan(
-                      style: AppTextStyles.titleLarge.copyWith(
-                        fontSize: 20,
-                        letterSpacing: -0.3,
-                        color: AppColors.textOnPrimary,
-                      ),
-                      children: const [
-                        TextSpan(
-                          text: 'My',
-                          style: TextStyle(fontWeight: FontWeight.w500),
-                        ),
-                        TextSpan(
-                          text: 'SLT',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: onNotificationTap,
-                    tooltip: 'Notifications',
-                    icon: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        const Icon(
-                          Icons.notifications_none_rounded,
-                          color: AppColors.textOnPrimary,
-                          size: 24,
-                        ),
-                        Positioned(
-                          top: 1,
-                          right: 1,
-                          child: Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: AppColors.error,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: ServiceVacationColors.blue,
-                                width: 1.2,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: onProfileTap,
-                    tooltip: 'Profile',
-                    icon: const Icon(
-                      Icons.person_outline_rounded,
-                      color: AppColors.textOnPrimary,
-                      size: 24,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _WhiteBrandStripesPainter extends CustomPainter {
-  const _WhiteBrandStripesPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final whitePaint = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round;
-
-    final greenPaint = Paint()
-      ..color = ServiceVacationColors.brandGreen
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawLine(
-      Offset(size.width * 0.45, 3),
-      Offset(4, size.height * 0.62),
-      whitePaint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.78, 5),
-      Offset(6, size.height * 0.92),
-      greenPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Sub-header with rounded back button and page title.
-class ServiceVacationSubHeader extends StatelessWidget {
-  const ServiceVacationSubHeader({
     super.key,
     required this.title,
     required this.onBack,
@@ -253,46 +60,167 @@ class ServiceVacationSubHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Material(
-          color: ServiceVacationColors.surface,
-          borderRadius: BorderRadius.circular(11),
-          child: InkWell(
-            onTap: onBack,
-            borderRadius: BorderRadius.circular(11),
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: ServiceVacationColors.borderBlue),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
+    final topInset = MediaQuery.of(context).padding.top;
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            ServiceVacationColors.blue,
+            ServiceVacationColors.blueActive,
+          ],
+        ),
+      ),
+      child: ClipRect(
+        child: Stack(
+          children: [
+            // Top-right hollow ring & angled light-blue stripes
+            Positioned(
+              right: 54,
+              top: topInset - 14,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: ServiceVacationColors.lightStripe
+                        .withValues(alpha: 0.72),
+                    width: 7,
                   ),
-                ],
-              ),
-              child: const Icon(
-                Icons.chevron_left_rounded,
-                color: ServiceVacationColors.blue,
-                size: 24,
+                ),
               ),
             ),
-          ),
+            Positioned(
+              right: 8,
+              top: topInset + 2,
+              child: Transform.rotate(
+                angle: -0.95,
+                child: Container(
+                  width: 52,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: ServiceVacationColors.lightStripe
+                        .withValues(alpha: 0.78),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 48,
+              bottom: -2,
+              child: Transform.rotate(
+                angle: -0.95,
+                child: Container(
+                  width: 42,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: ServiceVacationColors.lightStripe
+                        .withValues(alpha: 0.50),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+              ),
+            ),
+            // Bottom-left green dot & diagonal MySLT brand stripes
+            Positioned(
+              left: 10,
+              bottom: 6,
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: const BoxDecoration(
+                  color: ServiceVacationColors.brandGreen,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 14,
+              bottom: -4,
+              child: Transform.rotate(
+                angle: -0.95,
+                child: Container(
+                  width: 34,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: ServiceVacationColors.brandGreen
+                        .withValues(alpha: 0.78),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 44,
+              bottom: -2,
+              child: Transform.rotate(
+                angle: -0.95,
+                child: Container(
+                  width: 28,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: ServiceVacationColors.skyBlue
+                        .withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(4, topInset + 4, 12, 10),
+              child: SizedBox(
+                height: 44,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: onBack,
+                        icon: const Icon(
+                          Icons.chevron_left_rounded,
+                          color: AppColors.textOnPrimary,
+                          size: 26,
+                        ),
+                        label: const Text(
+                          'Back',
+                          style: TextStyle(
+                            color: AppColors.textOnPrimary,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          minimumSize: const Size(48, 40),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 84),
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.titleLarge.copyWith(
+                          color: AppColors.textOnPrimary,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 14),
-        Text(
-          title,
-          style: AppTextStyles.headlineSmall.copyWith(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: ServiceVacationColors.headingBlue,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -356,8 +284,9 @@ class _StepCircle extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color:
-            highlighted ? ServiceVacationColors.blue : ServiceVacationColors.surface,
+        color: highlighted
+            ? ServiceVacationColors.blue
+            : ServiceVacationColors.surface,
         border: Border.all(
           color: highlighted
               ? ServiceVacationColors.blue

@@ -159,27 +159,15 @@ class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
       body: Column(
         children: [
           ServiceVacationTopBar(
-            onNotificationTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('No new notifications for your SLT account.'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-            onProfileTap: _navigateBack,
+            title: 'Service Vacation',
+            onBack: _navigateBack,
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ServiceVacationSubHeader(
-                    title: 'Service Vacation',
-                    onBack: _navigateBack,
-                  ),
-                  const SizedBox(height: 14),
                   const ServiceVacationStepper(currentStep: 2),
                   const SizedBox(height: 12),
                   ClipRRect(

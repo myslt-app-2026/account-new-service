@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
-import '../../../../core/mock/mock_data.dart';
 import '../../../../core/router/app_router.dart';
 import '../widgets/service_vacation_widgets.dart';
 
@@ -49,93 +48,6 @@ class ServiceVacationConditionsPage extends StatelessWidget {
     } else {
       context.go(AppRoutes.services);
     }
-  }
-
-  void _showNotificationsSheet(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('No new notifications for your SLT account.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void _showAccountSheet(BuildContext context) {
-    final user = MockData.currentUser;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: ServiceVacationColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: ServiceVacationColors.divider,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: const BoxDecoration(
-                      color: ServiceVacationColors.softBlue,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.person_outline_rounded,
-                      color: ServiceVacationColors.blue,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          user.name,
-                          style: AppTextStyles.titleMedium.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: ServiceVacationColors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          'Account: ${user.accountNumber} • ${user.mobile}',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: ServiceVacationColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'OTP verification for Service Vacation will be sent to your registered mobile number.',
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: ServiceVacationColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   void _showTermsSheet(BuildContext context) {
@@ -269,10 +181,9 @@ class ServiceVacationConditionsPage extends StatelessWidget {
       backgroundColor: ServiceVacationColors.pageBg,
       body: Column(
         children: [
-          _TopAppHeader(
+          ServiceVacationTopBar(
+            title: 'Service Vacation',
             onBack: () => _navigateBack(context),
-            onNotificationTap: () => _showNotificationsSheet(context),
-            onProfileTap: () => _showAccountSheet(context),
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -331,166 +242,6 @@ class ServiceVacationConditionsPage extends StatelessWidget {
         label: 'Start Application',
         onPressed: () => context.push(AppRoutes.serviceVacationApply),
       ),
-    );
-  }
-}
-
-class _TopAppHeader extends StatelessWidget {
-  const _TopAppHeader({
-    required this.onBack,
-    required this.onNotificationTap,
-    required this.onProfileTap,
-  });
-
-  final VoidCallback onBack;
-  final VoidCallback onNotificationTap;
-  final VoidCallback onProfileTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final topInset = MediaQuery.of(context).padding.top;
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            ServiceVacationColors.surface,
-            ServiceVacationColors.headerTint,
-          ],
-        ),
-      ),
-      padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 10),
-      child: Row(
-        children: [
-          _HeaderIconButton(
-            icon: Icons.chevron_left_rounded,
-            iconSize: 24,
-            tooltip: 'Back',
-            onTap: onBack,
-          ),
-          const SizedBox(width: 12),
-          const _MySltBrandLogo(),
-          const Spacer(),
-          _HeaderIconButton(
-            icon: Icons.notifications_none_rounded,
-            tooltip: 'Notifications',
-            showBadge: true,
-            onTap: onNotificationTap,
-          ),
-          const SizedBox(width: 10),
-          _HeaderIconButton(
-            icon: Icons.person_outline_rounded,
-            tooltip: 'Account',
-            onTap: onProfileTap,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({
-    required this.icon,
-    required this.onTap,
-    required this.tooltip,
-    this.iconSize = 21,
-    this.showBadge = false,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-  final String tooltip;
-  final double iconSize;
-  final bool showBadge;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: ServiceVacationColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: ServiceVacationColors.borderBlue),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(icon, size: iconSize, color: ServiceVacationColors.blue),
-                if (showBadge)
-                  Positioned(
-                    top: 9,
-                    right: 9,
-                    child: Container(
-                      width: 7.5,
-                      height: 7.5,
-                      decoration: BoxDecoration(
-                        color: AppColors.error,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 1.2),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MySltBrandLogo extends StatelessWidget {
-  const _MySltBrandLogo();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(
-          width: 24,
-          height: 26,
-          child: CustomPaint(painter: _SltStripesPainter()),
-        ),
-        const SizedBox(width: 6),
-        RichText(
-          text: TextSpan(
-            style: AppTextStyles.titleLarge.copyWith(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-            ),
-            children: const [
-              TextSpan(
-                text: 'My',
-                style: TextStyle(color: ServiceVacationColors.blue),
-              ),
-              TextSpan(
-                text: 'SLT',
-                style: TextStyle(color: ServiceVacationColors.brandGreen),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -677,30 +428,48 @@ class _ConditionRow extends StatelessWidget {
         const SizedBox(width: 14),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(top: 1),
+            padding: const EdgeInsets.only(top: 2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  data.title,
-                  style: AppTextStyles.titleSmall.copyWith(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: ServiceVacationColors.textPrimary,
-                    height: 1.35,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.only(top: 7),
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: ServiceVacationColors.blue,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        data.title,
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          color: ServiceVacationColors.textPrimary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                if (data.subtitle != null) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    data.subtitle!,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      fontSize: 12.5,
-                      color: ServiceVacationColors.textSecondary,
-                      height: 1.38,
+                if (data.subtitle != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 14, top: 3),
+                    child: Text(
+                      data.subtitle!,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        fontSize: 12.5,
+                        color: ServiceVacationColors.textSecondary,
+                        height: 1.38,
+                      ),
                     ),
                   ),
-                ],
               ],
             ),
           ),
@@ -760,48 +529,7 @@ class _TermsRow extends StatelessWidget {
   }
 }
 
-// ─── Custom vector brand & illustration painters ───────────────────────────
-
-class _SltStripesPainter extends CustomPainter {
-  const _SltStripesPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final bluePaint = Paint()
-      ..color = ServiceVacationColors.blue
-      ..strokeWidth = 3.6
-      ..strokeCap = StrokeCap.round;
-
-    final skyPaint = Paint()
-      ..color = ServiceVacationColors.skyBlue
-      ..strokeWidth = 3.6
-      ..strokeCap = StrokeCap.round;
-
-    final greenPaint = Paint()
-      ..color = ServiceVacationColors.brandGreen
-      ..strokeWidth = 3.6
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawLine(
-      Offset(size.width * 0.42, 3),
-      Offset(4, size.height * 0.62),
-      skyPaint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.72, 6),
-      Offset(6, size.height * 0.92),
-      bluePaint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.88, size.height * 0.42),
-      Offset(size.width * 0.42, size.height - 2),
-      greenPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
+// ─── Custom illustration painters ──────────────────────────────────────────
 
 class _VacationScenicPainter extends CustomPainter {
   const _VacationScenicPainter();

@@ -21,7 +21,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Service Vacation'), findsOneWidget);
+    expect(find.text('Service Vacation'), findsWidgets);
+    expect(find.text('Back'), findsOneWidget);
     expect(find.text('Before you apply'), findsOneWidget);
     expect(find.text('Only the registered owner can apply.'), findsOneWidget);
     expect(
