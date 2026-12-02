@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/mock/mock_data.dart';
 import '../../../../core/router/app_router.dart';
+import '../widgets/service_vacation_widgets.dart';
 
 /// Intro and conditions screen shown before starting a Service Vacation request.
 class ServiceVacationConditionsPage extends StatelessWidget {
@@ -63,7 +64,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
     final user = MockData.currentUser;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.surfaceLight,
+      backgroundColor: ServiceVacationColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -79,7 +80,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.dividerLight,
+                    color: ServiceVacationColors.divider,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -91,12 +92,12 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                     width: 46,
                     height: 46,
                     decoration: const BoxDecoration(
-                      color: AppColors.navActiveBg,
+                      color: ServiceVacationColors.softBlue,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.person_outline_rounded,
-                      color: AppColors.primary,
+                      color: ServiceVacationColors.blue,
                       size: 24,
                     ),
                   ),
@@ -109,13 +110,13 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                           user.name,
                           style: AppTextStyles.titleMedium.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: ServiceVacationColors.textPrimary,
                           ),
                         ),
                         Text(
                           'Account: ${user.accountNumber} • ${user.mobile}',
                           style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
+                            color: ServiceVacationColors.textSecondary,
                           ),
                         ),
                       ],
@@ -127,7 +128,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
               Text(
                 'OTP verification for Service Vacation will be sent to your registered mobile number.',
                 style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
+                  color: ServiceVacationColors.textSecondary,
                 ),
               ),
             ],
@@ -150,7 +151,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surfaceLight,
+      backgroundColor: ServiceVacationColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -166,7 +167,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.dividerLight,
+                    color: ServiceVacationColors.divider,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -178,12 +179,15 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: AppColors.navActiveBg,
+                      color: ServiceVacationColors.softBlue,
                       borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: ServiceVacationColors.borderBlue,
+                      ),
                     ),
                     child: const Icon(
                       Icons.description_outlined,
-                      color: AppColors.primary,
+                      color: ServiceVacationColors.blue,
                       size: 20,
                     ),
                   ),
@@ -193,7 +197,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                       'Service Vacation Terms & Conditions',
                       style: AppTextStyles.headlineSmall.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: ServiceVacationColors.headingBlue,
                       ),
                     ),
                   ),
@@ -215,7 +219,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                         '${index + 1}.',
                         style: AppTextStyles.bodySmall.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: ServiceVacationColors.blue,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -224,7 +228,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                           terms[index],
                           style: AppTextStyles.bodySmall.copyWith(
                             fontSize: 13,
-                            color: AppColors.textPrimary,
+                            color: ServiceVacationColors.textPrimary,
                             height: 1.45,
                           ),
                         ),
@@ -240,7 +244,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                 child: FilledButton(
                   onPressed: () => Navigator.of(ctx).pop(),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: ServiceVacationColors.actionGreen,
                     foregroundColor: AppColors.textOnPrimary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -248,7 +252,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                   ),
                   child: const Text(
                     'I Understand',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -262,49 +266,70 @@ class ServiceVacationConditionsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _TopAppHeader(
-              onBack: () => _navigateBack(context),
-              onNotificationTap: () => _showNotificationsSheet(context),
-              onProfileTap: () => _showAccountSheet(context),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const _HeroOverviewCard(),
-                    const SizedBox(height: 22),
-                    Text(
-                      'Before you apply',
-                      style: AppTextStyles.headlineMedium.copyWith(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+      backgroundColor: ServiceVacationColors.pageBg,
+      body: Column(
+        children: [
+          _TopAppHeader(
+            onBack: () => _navigateBack(context),
+            onNotificationTap: () => _showNotificationsSheet(context),
+            onProfileTap: () => _showAccountSheet(context),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _HeroOverviewCard(),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: ServiceVacationColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: ServiceVacationColors.borderBlue,
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 14),
-                    for (var i = 0; i < _conditions.length; i++) ...[
-                      _ConditionRow(data: _conditions[i]),
-                      if (i < _conditions.length - 1)
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Before you apply',
+                          style: AppTextStyles.headlineMedium.copyWith(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: ServiceVacationColors.headingBlue,
+                          ),
+                        ),
                         const SizedBox(height: 14),
-                    ],
-                    const SizedBox(height: 20),
-                    _TermsRow(onTap: () => _showTermsSheet(context)),
-                  ],
-                ),
+                        for (var i = 0; i < _conditions.length; i++) ...[
+                          _ConditionRow(data: _conditions[i]),
+                          if (i < _conditions.length - 1)
+                            const SizedBox(height: 14),
+                        ],
+                        const SizedBox(height: 18),
+                        _TermsRow(onTap: () => _showTermsSheet(context)),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-      bottomNavigationBar: _StartApplicationBar(
-        onStart: () => context.push(AppRoutes.serviceVacationApply),
+      bottomNavigationBar: ServiceVacationBottomButton(
+        label: 'Start Application',
+        onPressed: () => context.push(AppRoutes.serviceVacationApply),
       ),
     );
   }
@@ -323,8 +348,20 @@ class _TopAppHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    final topInset = MediaQuery.of(context).padding.top;
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            ServiceVacationColors.surface,
+            ServiceVacationColors.headerTint,
+          ],
+        ),
+      ),
+      padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 10),
       child: Row(
         children: [
           _HeaderIconButton(
@@ -374,7 +411,7 @@ class _HeaderIconButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: AppColors.surfaceLight,
+        color: ServiceVacationColors.surface,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -384,10 +421,10 @@ class _HeaderIconButton extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFDCE6F2)),
+              border: Border.all(color: ServiceVacationColors.borderBlue),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
+                  color: Colors.black.withValues(alpha: 0.04),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -396,7 +433,7 @@ class _HeaderIconButton extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Icon(icon, size: iconSize, color: AppColors.textPrimary),
+                Icon(icon, size: iconSize, color: ServiceVacationColors.blue),
                 if (showBadge)
                   Positioned(
                     top: 9,
@@ -444,11 +481,11 @@ class _MySltBrandLogo extends StatelessWidget {
             children: const [
               TextSpan(
                 text: 'My',
-                style: TextStyle(color: AppColors.primary),
+                style: TextStyle(color: ServiceVacationColors.blue),
               ),
               TextSpan(
                 text: 'SLT',
-                style: TextStyle(color: Color(0xFF2FA84F)),
+                style: TextStyle(color: ServiceVacationColors.brandGreen),
               ),
             ],
           ),
@@ -465,7 +502,7 @@ class _HeroOverviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // Hero blue background that sits behind the top part of the summary card
+        // Hero blue background (#0055A2) sitting behind the top of the summary card
         Positioned(
           top: 0,
           left: 0,
@@ -473,25 +510,16 @@ class _HeroOverviewCard extends StatelessWidget {
           bottom: 72,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF0370D7),
-                    AppColors.primary,
-                    AppColors.primaryDark,
-                  ],
-                ),
+            child: const DecoratedBox(
+              decoration: BoxDecoration(
+                color: ServiceVacationColors.blue,
               ),
-              child: const CustomPaint(
+              child: CustomPaint(
                 painter: _VacationScenicPainter(),
               ),
             ),
           ),
         ),
-        // Foreground column: hero header text/illustration + connected summary card
         Column(
           children: [
             Padding(
@@ -516,7 +544,8 @@ class _HeroOverviewCard extends StatelessWidget {
                         Text(
                           "Temporarily pause your SLT services when you're away.",
                           style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.textOnPrimary.withValues(alpha: 0.92),
+                            color:
+                                AppColors.textOnPrimary.withValues(alpha: 0.92),
                             fontSize: 13.5,
                             height: 1.38,
                           ),
@@ -535,26 +564,18 @@ class _HeroOverviewCard extends StatelessWidget {
                 ],
               ),
             ),
-            // Summary card overlapping the bottom of the blue hero
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFFF6FAFF),
-                    Color(0xFFFFFFFF),
-                  ],
-                ),
+                color: ServiceVacationColors.surface,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFDCE6F2)),
+                border: Border.all(color: ServiceVacationColors.borderBlue),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
+                    color: ServiceVacationColors.blue.withValues(alpha: 0.10),
+                    blurRadius: 14,
+                    offset: const Offset(0, 5),
                   ),
                 ],
               ),
@@ -570,7 +591,7 @@ class _HeroOverviewCard extends StatelessWidget {
                             style: AppTextStyles.titleSmall.copyWith(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: ServiceVacationColors.textPrimary,
                               height: 1.35,
                             ),
                             children: const [
@@ -580,7 +601,9 @@ class _HeroOverviewCard extends StatelessWidget {
                               ),
                               TextSpan(
                                 text: 'up to 4 months.',
-                                style: TextStyle(color: AppColors.primary),
+                                style: TextStyle(
+                                  color: ServiceVacationColors.blue,
+                                ),
                               ),
                             ],
                           ),
@@ -590,7 +613,7 @@ class _HeroOverviewCard extends StatelessWidget {
                           'Telephone line rental is still charged while services are paused.',
                           style: AppTextStyles.bodySmall.copyWith(
                             fontSize: 12.2,
-                            color: AppColors.textSecondary,
+                            color: ServiceVacationColors.textSecondary,
                             height: 1.38,
                           ),
                         ),
@@ -641,13 +664,13 @@ class _ConditionRow extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: AppColors.navActiveBg,
+            color: ServiceVacationColors.softBlue,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE0ECFA)),
+            border: Border.all(color: ServiceVacationColors.borderBlue),
           ),
           child: Icon(
             data.icon,
-            color: AppColors.primary,
+            color: ServiceVacationColors.blue,
             size: 22,
           ),
         ),
@@ -663,7 +686,7 @@ class _ConditionRow extends StatelessWidget {
                   style: AppTextStyles.titleSmall.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: ServiceVacationColors.textPrimary,
                     height: 1.35,
                   ),
                 ),
@@ -673,7 +696,7 @@ class _ConditionRow extends StatelessWidget {
                     data.subtitle!,
                     style: AppTextStyles.bodySmall.copyWith(
                       fontSize: 12.5,
-                      color: AppColors.textSecondary,
+                      color: ServiceVacationColors.textSecondary,
                       height: 1.38,
                     ),
                   ),
@@ -695,7 +718,7 @@ class _TermsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.navActiveBg,
+      color: ServiceVacationColors.softBlue,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
@@ -704,13 +727,13 @@ class _TermsRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFDCE6F2)),
+            border: Border.all(color: ServiceVacationColors.borderBlue),
           ),
           child: Row(
             children: [
               const Icon(
                 Icons.description_outlined,
-                color: AppColors.primary,
+                color: ServiceVacationColors.blue,
                 size: 20,
               ),
               const SizedBox(width: 12),
@@ -718,7 +741,7 @@ class _TermsRow extends StatelessWidget {
                 child: Text(
                   'Terms & Conditions',
                   style: AppTextStyles.labelLarge.copyWith(
-                    color: AppColors.primary,
+                    color: ServiceVacationColors.blue,
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
@@ -726,77 +749,10 @@ class _TermsRow extends StatelessWidget {
               ),
               const Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.primary,
+                color: ServiceVacationColors.blue,
                 size: 22,
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StartApplicationBar extends StatelessWidget {
-  const _StartApplicationBar({required this.onStart});
-
-  final VoidCallback onStart;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceLight,
-        border: Border(top: BorderSide(color: AppColors.borderLight)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(28),
-            child: Ink(
-              height: 54,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: AppColors.headerGradient,
-                ),
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.28),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: InkWell(
-                onTap: onStart,
-                borderRadius: BorderRadius.circular(28),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Start Application',
-                      style: AppTextStyles.button.copyWith(
-                        color: AppColors.textOnPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    const Icon(
-                      Icons.arrow_forward_rounded,
-                      color: AppColors.textOnPrimary,
-                      size: 20,
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ),
         ),
       ),
@@ -812,23 +768,24 @@ class _SltStripesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final bluePaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [AppColors.tealDark, AppColors.primary],
-      ).createShader(Offset.zero & size)
+      ..color = ServiceVacationColors.blue
+      ..strokeWidth = 3.6
+      ..strokeCap = StrokeCap.round;
+
+    final skyPaint = Paint()
+      ..color = ServiceVacationColors.skyBlue
       ..strokeWidth = 3.6
       ..strokeCap = StrokeCap.round;
 
     final greenPaint = Paint()
-      ..color = const Color(0xFF2FA84F)
+      ..color = ServiceVacationColors.brandGreen
       ..strokeWidth = 3.6
       ..strokeCap = StrokeCap.round;
 
     canvas.drawLine(
       Offset(size.width * 0.42, 3),
       Offset(4, size.height * 0.62),
-      bluePaint,
+      skyPaint,
     );
     canvas.drawLine(
       Offset(size.width * 0.72, 6),
@@ -851,44 +808,35 @@ class _VacationScenicPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final softLight = Paint()
-      ..color = Colors.white.withValues(alpha: 0.09)
+    final stripeLight = Paint()
+      ..color = ServiceVacationColors.lightStripe.withValues(alpha: 0.25)
       ..style = PaintingStyle.fill;
 
-    final softDark = Paint()
-      ..color = AppColors.primaryDark.withValues(alpha: 0.35)
-      ..style = PaintingStyle.fill;
+    final ringPaint = Paint()
+      ..color = ServiceVacationColors.lightStripe.withValues(alpha: 0.35)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10;
 
-    // Gentle top wave highlight
-    final topWave = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height * 0.24)
-      ..quadraticBezierTo(
-        size.width * 0.62,
-        size.height * 0.04,
-        size.width * 0.28,
-        size.height * 0.16,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.12,
-        size.height * 0.22,
-        0,
-        size.height * 0.14,
-      )
-      ..close();
-    canvas.drawPath(topWave, softLight);
+    final greenAccent = Paint()
+      ..color = ServiceVacationColors.brandGreen.withValues(alpha: 0.75)
+      ..strokeWidth = 7
+      ..strokeCap = StrokeCap.round;
 
-    // Subtle palm silhouette accent on the right
+    // Top-right MySLT ring & diagonal stripe motif
     canvas.drawCircle(
-      Offset(size.width * 0.88, size.height * 0.22),
-      44,
-      softLight,
+      Offset(size.width * 0.86, 12),
+      24,
+      ringPaint,
     );
     canvas.drawCircle(
       Offset(size.width * 0.56, size.height * 0.58),
-      26,
-      softDark,
+      28,
+      stripeLight,
+    );
+    canvas.drawLine(
+      Offset(10, size.height * 0.62),
+      Offset(42, size.height * 0.38),
+      greenAccent,
     );
   }
 
@@ -901,17 +849,15 @@ class _CalendarPausePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Ground shadow oval
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(size.width * 0.5, size.height * 0.88),
         width: size.width * 0.84,
         height: 14,
       ),
-      Paint()..color = AppColors.teal.withValues(alpha: 0.28),
+      Paint()..color = ServiceVacationColors.skyBlue.withValues(alpha: 0.30),
     );
 
-    // Tilted calendar card
     canvas.save();
     canvas.translate(size.width * 0.45, size.height * 0.46);
     canvas.rotate(-0.1);
@@ -922,22 +868,19 @@ class _CalendarPausePainter extends CustomPainter {
       height: size.height * 0.64,
     );
 
-    // Calendar body shadow
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         calRect.shift(const Offset(3, 4)),
         const Radius.circular(11),
       ),
-      Paint()..color = AppColors.primaryDark.withValues(alpha: 0.35),
+      Paint()..color = ServiceVacationColors.blueActive.withValues(alpha: 0.45),
     );
 
-    // Calendar white card
     canvas.drawRRect(
       RRect.fromRectAndRadius(calRect, const Radius.circular(11)),
-      Paint()..color = Colors.white,
+      Paint()..color = ServiceVacationColors.surface,
     );
 
-    // Calendar top blue header
     final headerRect = Rect.fromLTWH(
       calRect.left,
       calRect.top,
@@ -950,12 +893,11 @@ class _CalendarPausePainter extends CustomPainter {
         topLeft: const Radius.circular(11),
         topRight: const Radius.circular(11),
       ),
-      Paint()..color = AppColors.tealDark,
+      Paint()..color = ServiceVacationColors.skyBlue,
     );
 
-    // Binding rings
     final ringPaint = Paint()
-      ..color = AppColors.primaryDark
+      ..color = ServiceVacationColors.blue
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round;
     for (var i = 0; i < 4; i++) {
@@ -967,8 +909,7 @@ class _CalendarPausePainter extends CustomPainter {
       );
     }
 
-    // Calendar grid cells
-    final cellPaint = Paint()..color = const Color(0xFFD8E8FA);
+    final cellPaint = Paint()..color = ServiceVacationColors.borderBlue;
     const cols = 3;
     const rows = 2;
     final cellW = calRect.width * 0.18;
@@ -993,21 +934,20 @@ class _CalendarPausePainter extends CustomPainter {
     }
     canvas.restore();
 
-    // Pause circle badge overlapping bottom-right
     final badgeCenter = Offset(size.width * 0.72, size.height * 0.67);
     canvas.drawCircle(
       badgeCenter,
       19,
-      Paint()..color = Colors.white,
+      Paint()..color = ServiceVacationColors.surface,
     );
     canvas.drawCircle(
       badgeCenter,
       16,
-      Paint()..color = AppColors.tealDark,
+      Paint()..color = ServiceVacationColors.actionGreen,
     );
 
     final barPaint = Paint()
-      ..color = Colors.white
+      ..color = ServiceVacationColors.surface
       ..strokeWidth = 3.4
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
@@ -1031,21 +971,20 @@ class _DevicesIllustrationPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Platform oval
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(size.width * 0.5, size.height * 0.85),
         width: size.width * 0.94,
         height: 16,
       ),
-      Paint()..color = const Color(0xFFE1EEFC),
+      Paint()..color = ServiceVacationColors.borderBlue,
     );
 
-    final primaryFill = Paint()..color = AppColors.primary;
-    final darkFill = Paint()..color = AppColors.primaryDark;
-    final cyanFill = Paint()..color = AppColors.tealDark;
+    final primaryFill = Paint()..color = ServiceVacationColors.blue;
+    final darkFill = Paint()..color = ServiceVacationColors.headingBlue;
+    final skyFill = Paint()..color = ServiceVacationColors.skyBlue;
 
-    // 1. PEO TV monitor (center-back)
+    // 1. PEO TV monitor
     final tvRect = Rect.fromLTWH(
       size.width * 0.30,
       size.height * 0.14,
@@ -1058,9 +997,8 @@ class _DevicesIllustrationPainter extends CustomPainter {
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(tvRect.deflate(3), const Radius.circular(4)),
-      cyanFill,
+      skyFill,
     );
-    // TV stand
     canvas.drawRect(
       Rect.fromCenter(
         center: Offset(tvRect.center.dx, tvRect.bottom + 4),
@@ -1080,7 +1018,6 @@ class _DevicesIllustrationPainter extends CustomPainter {
       ),
       darkFill,
     );
-    // Play badge inside TV
     final playCenter = tvRect.center;
     canvas.drawCircle(
       playCenter,
@@ -1097,7 +1034,7 @@ class _DevicesIllustrationPainter extends CustomPainter {
       ..close();
     canvas.drawPath(tri, Paint()..color = Colors.white);
 
-    // 2. Wi-Fi router (bottom-left)
+    // 2. Wi-Fi router
     final routerRect = Rect.fromLTWH(
       size.width * 0.06,
       size.height * 0.66,
@@ -1108,9 +1045,8 @@ class _DevicesIllustrationPainter extends CustomPainter {
       RRect.fromRectAndRadius(routerRect, const Radius.circular(4)),
       primaryFill,
     );
-    // Antennas
     final antennaPaint = Paint()
-      ..color = AppColors.primaryDark
+      ..color = ServiceVacationColors.headingBlue
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
@@ -1123,13 +1059,19 @@ class _DevicesIllustrationPainter extends CustomPainter {
       Offset(routerRect.right - 6, routerRect.top - 14),
       antennaPaint,
     );
-    // Router indicator dots
-    final dotPaint = Paint()..color = AppColors.lime;
-    canvas.drawCircle(Offset(routerRect.left + 9, routerRect.center.dy), 1.6, dotPaint);
-    canvas.drawCircle(Offset(routerRect.left + 15, routerRect.center.dy), 1.6, dotPaint);
-    // Wi-Fi arcs above router
+    final dotPaint = Paint()..color = ServiceVacationColors.actionGreen;
+    canvas.drawCircle(
+      Offset(routerRect.left + 9, routerRect.center.dy),
+      1.6,
+      dotPaint,
+    );
+    canvas.drawCircle(
+      Offset(routerRect.left + 15, routerRect.center.dy),
+      1.6,
+      dotPaint,
+    );
     final wifiPaint = Paint()
-      ..color = AppColors.tealDark
+      ..color = ServiceVacationColors.skyBlue
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0
       ..strokeCap = StrokeCap.round;
@@ -1149,7 +1091,7 @@ class _DevicesIllustrationPainter extends CustomPainter {
       wifiPaint,
     );
 
-    // 3. Landline Telephone (bottom-right)
+    // 3. Landline Telephone
     final phoneBase = Rect.fromLTWH(
       size.width * 0.56,
       size.height * 0.58,
@@ -1160,7 +1102,6 @@ class _DevicesIllustrationPainter extends CustomPainter {
       RRect.fromRectAndRadius(phoneBase, const Radius.circular(5)),
       primaryFill,
     );
-    // Handset
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(
@@ -1173,7 +1114,6 @@ class _DevicesIllustrationPainter extends CustomPainter {
       ),
       darkFill,
     );
-    // Keypad dots
     final keyPaint = Paint()..color = Colors.white.withValues(alpha: 0.85);
     for (var r = 0; r < 2; r++) {
       for (var c = 0; c < 3; c++) {

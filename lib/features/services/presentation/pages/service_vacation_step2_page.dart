@@ -30,14 +30,14 @@ class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
       id: 'Broadband',
       title: 'Broadband',
       subtitle: 'Rental waived during vacation',
-      subtitleColor: AppColors.successText,
+      subtitleColor: ServiceVacationColors.activeFg,
       icon: Icons.wifi_rounded,
     ),
     _ServicePauseOption(
       id: 'PEO TV',
       title: 'PEO TV',
       subtitle: 'Rental waived during vacation',
-      subtitleColor: AppColors.successText,
+      subtitleColor: ServiceVacationColors.activeFg,
       icon: Icons.tv_outlined,
     ),
   ];
@@ -89,7 +89,7 @@ class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
           children: [
             const Icon(
               Icons.check_circle_rounded,
-              color: AppColors.success,
+              color: ServiceVacationColors.activeFg,
               size: 26,
             ),
             const SizedBox(width: 10),
@@ -111,7 +111,7 @@ class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
               'Step 2 of 6 selection is ready to continue.',
               style: AppTextStyles.bodySmall.copyWith(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: ServiceVacationColors.textSecondary,
               ),
             ),
             const SizedBox(height: 12),
@@ -137,7 +137,7 @@ class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
               context.go(AppRoutes.services);
             },
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: ServiceVacationColors.actionGreen,
               foregroundColor: AppColors.textOnPrimary,
             ),
             child: const Text('Done'),
@@ -155,7 +155,7 @@ class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
         : 'Continue · $selectedCount selected';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F7FD),
+      backgroundColor: ServiceVacationColors.pageBg,
       body: Column(
         children: [
           ServiceVacationTopBar(
@@ -171,7 +171,7 @@ class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -186,10 +186,10 @@ class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
                     borderRadius: BorderRadius.circular(4),
                     child: const LinearProgressIndicator(
                       value: 2 / 6,
-                      minHeight: 3.5,
-                      backgroundColor: Color(0xFFDCE6F2),
+                      minHeight: 4,
+                      backgroundColor: Color(0xFFD0D8E2),
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
+                        ServiceVacationColors.skyBlue,
                       ),
                     ),
                   ),
@@ -203,7 +203,7 @@ class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
                     'Select one or more services to deactivate during your vacation.',
                     style: AppTextStyles.bodySmall.copyWith(
                       fontSize: 13.5,
-                      color: AppColors.textSecondary,
+                      color: ServiceVacationColors.textSecondary,
                       height: 1.4,
                     ),
                   ),
@@ -272,17 +272,19 @@ class _ServiceOptionCard extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFF9FCFF) : AppColors.surfaceLight,
+            color: ServiceVacationColors.surface,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: selected ? AppColors.primary : const Color(0xFFDCE6F2),
-              width: selected ? 1.8 : 1.1,
+              color: selected
+                  ? ServiceVacationColors.blue
+                  : ServiceVacationColors.borderBlue,
+              width: selected ? 1.8 : 1.2,
             ),
             boxShadow: [
               BoxShadow(
                 color: selected
-                    ? AppColors.primary.withValues(alpha: 0.09)
-                    : Colors.black.withValues(alpha: 0.025),
+                    ? ServiceVacationColors.blue.withValues(alpha: 0.10)
+                    : Colors.black.withValues(alpha: 0.03),
                 blurRadius: selected ? 12 : 8,
                 offset: const Offset(0, 3),
               ),
@@ -294,13 +296,15 @@ class _ServiceOptionCard extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: AppColors.navActiveBg,
+                  color: ServiceVacationColors.softBlue,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE0ECFA)),
+                  border: Border.all(color: ServiceVacationColors.borderBlue),
                 ),
                 child: Icon(
                   option.icon,
-                  color: selected ? AppColors.primary : AppColors.textHeading,
+                  color: selected
+                      ? ServiceVacationColors.blue
+                      : ServiceVacationColors.headingBlue,
                   size: 23,
                 ),
               ),
@@ -314,7 +318,7 @@ class _ServiceOptionCard extends StatelessWidget {
                       style: AppTextStyles.titleMedium.copyWith(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: ServiceVacationColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -336,11 +340,13 @@ class _ServiceOptionCard extends StatelessWidget {
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.primary : Colors.transparent,
+                  color: selected
+                      ? ServiceVacationColors.blue
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: selected
-                        ? AppColors.primary
+                        ? ServiceVacationColors.blue
                         : const Color(0xFF94A3B8),
                     width: 1.6,
                   ),

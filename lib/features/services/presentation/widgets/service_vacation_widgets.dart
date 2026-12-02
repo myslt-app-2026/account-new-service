@@ -3,6 +3,31 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 
+/// Real MySLT app colour palette sampled from the production screenshots.
+abstract final class ServiceVacationColors {
+  static const Color blue = Color(0xFF0055A2);
+  static const Color blueActive = Color(0xFF03529F);
+  static const Color headingBlue = Color(0xFF245283);
+  static const Color skyBlue = Color(0xFF3199EE);
+  static const Color lightStripe = Color(0xFF75B0DC);
+  static const Color headerTint = Color(0xFFCADCF0);
+  static const Color softBlue = Color(0xFFEEF5FF);
+  static const Color borderBlue = Color(0xFFDCF1FF);
+
+  static const Color actionGreen = Color(0xFF53D34A);
+  static const Color brandGreen = Color(0xFF6BAF64);
+  static const Color activeBg = Color(0xFFD9F8D8);
+  static const Color activeFg = Color(0xFF3EA63B);
+
+  static const Color pageBg = Color(0xFFE6E6E6);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color divider = Color(0xFFE5E7EB);
+
+  static const Color textPrimary = Color(0xFF111827);
+  static const Color textSecondary = Color(0xFF6B7280);
+  static const Color textHint = Color(0xFF9CA3AF);
+}
+
 /// User details collected in Step 1 of the Service Vacation flow.
 class ServiceVacationDraft {
   const ServiceVacationDraft({
@@ -22,7 +47,7 @@ class ServiceVacationDraft {
   final String email;
 }
 
-/// Curved MySLT top brand bar shared across Service Vacation application steps.
+/// Real MySLT #0055A2 top header with ring and diagonal stripe accents.
 class ServiceVacationTopBar extends StatelessWidget {
   const ServiceVacationTopBar({
     super.key,
@@ -36,132 +61,152 @@ class ServiceVacationTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.of(context).padding.top;
-    return SizedBox(
-      height: topInset + 72,
+    return Container(
       width: double.infinity,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ClipPath(
-              clipper: const _HeaderWaveClipper(),
+      color: ServiceVacationColors.blue,
+      child: ClipRect(
+        child: Stack(
+          children: [
+            // Decorative ring in top right (matches Complaint header)
+            Positioned(
+              right: 48,
+              top: topInset - 14,
               child: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF0370D7),
-                      AppColors.primary,
-                      AppColors.primaryDark,
-                    ],
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: ServiceVacationColors.lightStripe
+                        .withValues(alpha: 0.7),
+                    width: 8,
                   ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, topInset + 10, 16, 16),
-            child: Row(
-              children: [
-                const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CustomPaint(painter: _WhiteBrandStripesPainter()),
-                ),
-                const SizedBox(width: 8),
-                RichText(
-                  text: TextSpan(
-                    style: AppTextStyles.titleLarge.copyWith(
-                      fontSize: 20,
-                      letterSpacing: -0.3,
-                      color: AppColors.textOnPrimary,
-                    ),
-                    children: const [
-                      TextSpan(
-                        text: 'My',
-                        style: TextStyle(fontWeight: FontWeight.w500),
-                      ),
-                      TextSpan(
-                        text: 'SLT',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ],
+            // Decorative light-blue diagonal stripe in top right
+            Positioned(
+              right: 8,
+              top: topInset + 4,
+              child: Transform.rotate(
+                angle: -0.95,
+                child: Container(
+                  width: 56,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: ServiceVacationColors.lightStripe
+                        .withValues(alpha: 0.75),
+                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                const Spacer(),
-                IconButton(
-                  onPressed: onNotificationTap,
-                  tooltip: 'Notifications',
-                  icon: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Icon(
-                        Icons.notifications_none_rounded,
+              ),
+            ),
+            // Decorative left bottom green accent dot & stripes
+            Positioned(
+              left: 10,
+              bottom: 6,
+              child: Container(
+                width: 10,
+                height: 10,
+                decoration: const BoxDecoration(
+                  color: ServiceVacationColors.brandGreen,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 34,
+              bottom: 2,
+              child: Transform.rotate(
+                angle: -0.9,
+                child: Container(
+                  width: 30,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: ServiceVacationColors.lightStripe
+                        .withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(16, topInset + 10, 12, 14),
+              child: Row(
+                children: [
+                  const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CustomPaint(painter: _WhiteBrandStripesPainter()),
+                  ),
+                  const SizedBox(width: 8),
+                  RichText(
+                    text: TextSpan(
+                      style: AppTextStyles.titleLarge.copyWith(
+                        fontSize: 20,
+                        letterSpacing: -0.3,
                         color: AppColors.textOnPrimary,
-                        size: 24,
                       ),
-                      Positioned(
-                        top: 1,
-                        right: 1,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: AppColors.error,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.primaryDark,
-                              width: 1.2,
+                      children: const [
+                        TextSpan(
+                          text: 'My',
+                          style: TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                        TextSpan(
+                          text: 'SLT',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: onNotificationTap,
+                    tooltip: 'Notifications',
+                    icon: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        const Icon(
+                          Icons.notifications_none_rounded,
+                          color: AppColors.textOnPrimary,
+                          size: 24,
+                        ),
+                        Positioned(
+                          top: 1,
+                          right: 1,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: AppColors.error,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: ServiceVacationColors.blue,
+                                width: 1.2,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                IconButton(
-                  onPressed: onProfileTap,
-                  tooltip: 'Profile',
-                  icon: const Icon(
-                    Icons.person_outline_rounded,
-                    color: AppColors.textOnPrimary,
-                    size: 24,
+                  IconButton(
+                    onPressed: onProfileTap,
+                    tooltip: 'Profile',
+                    icon: const Icon(
+                      Icons.person_outline_rounded,
+                      color: AppColors.textOnPrimary,
+                      size: 24,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
-}
-
-class _HeaderWaveClipper extends CustomClipper<Path> {
-  const _HeaderWaveClipper();
-
-  @override
-  Path getClip(Size size) {
-    return Path()
-      ..lineTo(0, size.height - 14)
-      ..quadraticBezierTo(
-        size.width * 0.25,
-        size.height - 26,
-        size.width * 0.55,
-        size.height - 12,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.82,
-        size.height + 2,
-        size.width,
-        size.height - 10,
-      )
-      ..lineTo(size.width, 0)
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
 class _WhiteBrandStripesPainter extends CustomPainter {
@@ -174,8 +219,8 @@ class _WhiteBrandStripesPainter extends CustomPainter {
       ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round;
 
-    final cyanPaint = Paint()
-      ..color = AppColors.tealLight
+    final greenPaint = Paint()
+      ..color = ServiceVacationColors.brandGreen
       ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round;
 
@@ -187,7 +232,7 @@ class _WhiteBrandStripesPainter extends CustomPainter {
     canvas.drawLine(
       Offset(size.width * 0.78, 5),
       Offset(6, size.height * 0.92),
-      cyanPaint,
+      greenPaint,
     );
   }
 
@@ -211,7 +256,7 @@ class ServiceVacationSubHeader extends StatelessWidget {
     return Row(
       children: [
         Material(
-          color: AppColors.surfaceLight,
+          color: ServiceVacationColors.surface,
           borderRadius: BorderRadius.circular(11),
           child: InkWell(
             onTap: onBack,
@@ -221,10 +266,10 @@ class ServiceVacationSubHeader extends StatelessWidget {
               height: 38,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(11),
-                border: Border.all(color: const Color(0xFFDCE6F2)),
+                border: Border.all(color: ServiceVacationColors.borderBlue),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
+                    color: Colors.black.withValues(alpha: 0.04),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
@@ -232,7 +277,7 @@ class ServiceVacationSubHeader extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.chevron_left_rounded,
-                color: AppColors.textPrimary,
+                color: ServiceVacationColors.blue,
                 size: 24,
               ),
             ),
@@ -244,7 +289,7 @@ class ServiceVacationSubHeader extends StatelessWidget {
           style: AppTextStyles.headlineSmall.copyWith(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: ServiceVacationColors.headingBlue,
           ),
         ),
       ],
@@ -278,10 +323,10 @@ class ServiceVacationStepper extends StatelessWidget {
             if (step < totalSteps)
               Expanded(
                 child: Container(
-                  height: 1.5,
+                  height: 1.8,
                   color: step < currentStep
-                      ? AppColors.primary
-                      : const Color(0xFFD5DFEC),
+                      ? ServiceVacationColors.blue
+                      : const Color(0xFFCBD5E1),
                 ),
               ),
           ],
@@ -311,15 +356,18 @@ class _StepCircle extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: highlighted ? AppColors.primary : AppColors.surfaceLight,
+        color:
+            highlighted ? ServiceVacationColors.blue : ServiceVacationColors.surface,
         border: Border.all(
-          color: highlighted ? AppColors.primary : const Color(0xFFCBD5E1),
+          color: highlighted
+              ? ServiceVacationColors.blue
+              : const Color(0xFFBFC9D6),
           width: 1.4,
         ),
         boxShadow: isActive
             ? [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.25),
+                  color: ServiceVacationColors.blue.withValues(alpha: 0.25),
                   blurRadius: 8,
                   spreadRadius: 1,
                 ),
@@ -335,7 +383,7 @@ class _StepCircle extends StatelessWidget {
                 fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
                 color: highlighted
                     ? AppColors.textOnPrimary
-                    : AppColors.textSecondary,
+                    : ServiceVacationColors.textSecondary,
               ),
             ),
     );
@@ -362,7 +410,7 @@ class ServiceVacationSectionHeader extends StatelessWidget {
           width: 4,
           height: subtitle != null ? 38 : 22,
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: ServiceVacationColors.blue,
             borderRadius: BorderRadius.circular(4),
           ),
         ),
@@ -375,7 +423,7 @@ class ServiceVacationSectionHeader extends StatelessWidget {
               style: AppTextStyles.headlineMedium.copyWith(
                 fontSize: subtitle != null ? 20 : 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: ServiceVacationColors.headingBlue,
                 height: 1.2,
               ),
             ),
@@ -385,7 +433,7 @@ class ServiceVacationSectionHeader extends StatelessWidget {
                 subtitle!,
                 style: AppTextStyles.bodySmall.copyWith(
                   fontSize: 13,
-                  color: AppColors.textSecondary,
+                  color: ServiceVacationColors.textSecondary,
                 ),
               ),
             ],
@@ -396,7 +444,7 @@ class ServiceVacationSectionHeader extends StatelessWidget {
   }
 }
 
-/// Pinned bottom CTA button in MySLT brand gradient.
+/// Pinned bottom CTA button in MySLT Action Green (#53D34A).
 class ServiceVacationBottomButton extends StatelessWidget {
   const ServiceVacationBottomButton({
     super.key,
@@ -414,8 +462,8 @@ class ServiceVacationBottomButton extends StatelessWidget {
     final enabled = onPressed != null;
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.surfaceLight,
-        border: Border(top: BorderSide(color: AppColors.borderLight)),
+        color: ServiceVacationColors.surface,
+        border: Border(top: BorderSide(color: ServiceVacationColors.divider)),
       ),
       child: SafeArea(
         top: false,
@@ -427,21 +475,17 @@ class ServiceVacationBottomButton extends StatelessWidget {
             child: Ink(
               height: 54,
               decoration: BoxDecoration(
-                gradient: enabled
-                    ? const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: AppColors.headerGradient,
-                      )
-                    : null,
-                color: enabled ? null : AppColors.textDisabled,
+                color: enabled
+                    ? ServiceVacationColors.actionGreen
+                    : AppColors.textDisabled,
                 borderRadius: BorderRadius.circular(28),
                 boxShadow: enabled
                     ? [
                         BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.28),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
+                          color: ServiceVacationColors.actionGreen
+                              .withValues(alpha: 0.30),
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
                         ),
                       ]
                     : null,
@@ -457,7 +501,7 @@ class ServiceVacationBottomButton extends StatelessWidget {
                       style: AppTextStyles.button.copyWith(
                         color: AppColors.textOnPrimary,
                         fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (showArrow) ...[
@@ -498,7 +542,7 @@ class ServiceVacationSummaryLine extends StatelessWidget {
             child: Text(
               label,
               style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.textSecondary,
+                color: ServiceVacationColors.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -507,7 +551,7 @@ class ServiceVacationSummaryLine extends StatelessWidget {
             child: Text(
               value,
               style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.textPrimary,
+                color: ServiceVacationColors.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),

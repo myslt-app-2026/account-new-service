@@ -120,7 +120,7 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F7FD),
+      backgroundColor: ServiceVacationColors.pageBg,
       body: Column(
         children: [
           ServiceVacationTopBar(
@@ -136,7 +136,7 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               child: Form(
                 key: _formKey,
                 autovalidateMode: _showErrors
@@ -176,7 +176,7 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
                       'Please enter the mobile number registered with SLT for this connection. For your security, the OTP will be sent only if this number matches SLT records.',
                       style: AppTextStyles.bodySmall.copyWith(
                         fontSize: 13,
-                        color: AppColors.textSecondary,
+                        color: ServiceVacationColors.textSecondary,
                         height: 1.45,
                       ),
                     ),
@@ -217,9 +217,9 @@ class _InfoBannerCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.navActiveBg,
+        color: ServiceVacationColors.softBlue,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFD5E5FA)),
+        border: Border.all(color: ServiceVacationColors.borderBlue),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,7 +228,7 @@ class _InfoBannerCard extends StatelessWidget {
             padding: EdgeInsets.only(top: 2),
             child: Icon(
               Icons.info_outline_rounded,
-              color: AppColors.primary,
+              color: ServiceVacationColors.blue,
               size: 22,
             ),
           ),
@@ -242,7 +242,7 @@ class _InfoBannerCard extends StatelessWidget {
                   style: AppTextStyles.titleSmall.copyWith(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: ServiceVacationColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -250,7 +250,7 @@ class _InfoBannerCard extends StatelessWidget {
                   'Enter the details registered with SLT for this connection.',
                   style: AppTextStyles.bodySmall.copyWith(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: ServiceVacationColors.textSecondary,
                   ),
                 ),
               ],
@@ -297,7 +297,7 @@ class _DetailsCard extends StatelessWidget {
             keyboardType: TextInputType.phone,
             validator: validateTelephone,
           ),
-          const Divider(height: 1, color: AppColors.dividerLight),
+          const Divider(height: 1, color: ServiceVacationColors.divider),
           _DetailInputRow(
             icon: Icons.person_outline_rounded,
             label: 'Customer name / Company name',
@@ -306,7 +306,7 @@ class _DetailsCard extends StatelessWidget {
             textCapitalization: TextCapitalization.words,
             validator: validateName,
           ),
-          const Divider(height: 1, color: AppColors.dividerLight),
+          const Divider(height: 1, color: ServiceVacationColors.divider),
           _DetailInputRow(
             icon: Icons.location_on_outlined,
             label: 'Address',
@@ -316,7 +316,7 @@ class _DetailsCard extends StatelessWidget {
             maxLines: 2,
             validator: validateAddress,
           ),
-          const Divider(height: 1, color: AppColors.dividerLight),
+          const Divider(height: 1, color: ServiceVacationColors.divider),
           _DetailInputRow(
             icon: Icons.badge_outlined,
             label: 'NIC / Business Registration number',
@@ -372,7 +372,7 @@ class _DetailInputRow extends StatelessWidget {
                   label,
                   style: AppTextStyles.bodySmall.copyWith(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: ServiceVacationColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -384,17 +384,17 @@ class _DetailInputRow extends StatelessWidget {
                   minLines: 1,
                   maxLines: maxLines,
                   validator: validator,
-                  cursorColor: AppColors.primary,
+                  cursorColor: ServiceVacationColors.blue,
                   style: AppTextStyles.titleSmall.copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: ServiceVacationColors.textPrimary,
                   ),
                   decoration: InputDecoration(
                     hintText: hint,
                     hintStyle: AppTextStyles.bodyMedium.copyWith(
                       fontSize: 14,
-                      color: AppColors.textTertiary,
+                      color: ServiceVacationColors.textHint,
                       fontWeight: FontWeight.w400,
                     ),
                     isDense: true,
@@ -448,7 +448,7 @@ class _MobileVerifyCard extends StatelessWidget {
                       'Registered mobile number',
                       style: AppTextStyles.bodySmall.copyWith(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: ServiceVacationColors.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -457,17 +457,17 @@ class _MobileVerifyCard extends StatelessWidget {
                       controller: controller,
                       keyboardType: TextInputType.phone,
                       validator: validator,
-                      cursorColor: AppColors.primary,
+                      cursorColor: ServiceVacationColors.blue,
                       style: AppTextStyles.titleSmall.copyWith(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: ServiceVacationColors.textPrimary,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Enter registered mobile number',
                         hintStyle: AppTextStyles.bodyMedium.copyWith(
                           fontSize: 14,
-                          color: AppColors.textTertiary,
+                          color: ServiceVacationColors.textHint,
                           fontWeight: FontWeight.w400,
                         ),
                         isDense: true,
@@ -490,17 +490,17 @@ class _MobileVerifyCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
-                color: AppColors.successLight,
+                color: ServiceVacationColors.activeBg,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: AppColors.success.withValues(alpha: 0.35),
+                  color: ServiceVacationColors.activeFg.withValues(alpha: 0.35),
                 ),
               ),
               child: Row(
                 children: [
                   const Icon(
                     Icons.check_circle_rounded,
-                    color: AppColors.success,
+                    color: ServiceVacationColors.activeFg,
                     size: 18,
                   ),
                   const SizedBox(width: 8),
@@ -510,7 +510,7 @@ class _MobileVerifyCard extends StatelessWidget {
                       style: AppTextStyles.bodySmall.copyWith(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.successText,
+                        color: ServiceVacationColors.activeFg,
                       ),
                     ),
                   ),
@@ -557,7 +557,7 @@ class _EmailInputCard extends StatelessWidget {
                   'Customer email address',
                   style: AppTextStyles.bodySmall.copyWith(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: ServiceVacationColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -566,17 +566,17 @@ class _EmailInputCard extends StatelessWidget {
                   controller: controller,
                   keyboardType: TextInputType.emailAddress,
                   validator: validator,
-                  cursorColor: AppColors.primary,
+                  cursorColor: ServiceVacationColors.blue,
                   style: AppTextStyles.bodyMedium.copyWith(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: ServiceVacationColors.textPrimary,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Enter customer email address',
                     hintStyle: AppTextStyles.bodyMedium.copyWith(
                       fontSize: 14,
-                      color: AppColors.textTertiary,
+                      color: ServiceVacationColors.textHint,
                     ),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
@@ -590,15 +590,20 @@ class _EmailInputCard extends StatelessWidget {
                             icon: const Icon(
                               Icons.cancel_rounded,
                               size: 20,
-                              color: AppColors.textTertiary,
+                              color: ServiceVacationColors.textHint,
                             ),
                           )
                         : null,
-                    border: _emailBorder(const Color(0xFFB6C6DC)),
-                    enabledBorder: _emailBorder(const Color(0xFFB6C6DC)),
-                    focusedBorder: _emailBorder(AppColors.primary, width: 1.6),
+                    border: _emailBorder(ServiceVacationColors.lightStripe),
+                    enabledBorder:
+                        _emailBorder(ServiceVacationColors.lightStripe),
+                    focusedBorder: _emailBorder(
+                      ServiceVacationColors.blue,
+                      width: 1.6,
+                    ),
                     errorBorder: _emailBorder(AppColors.error),
-                    focusedErrorBorder: _emailBorder(AppColors.error, width: 1.6),
+                    focusedErrorBorder:
+                        _emailBorder(AppColors.error, width: 1.6),
                     errorStyle: const TextStyle(
                       fontSize: 11.5,
                       color: AppColors.error,
@@ -633,14 +638,14 @@ class _WhiteCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: ServiceVacationColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFDCE6F2)),
+        border: Border.all(color: ServiceVacationColors.borderBlue),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -660,11 +665,11 @@ class _FieldIconBadge extends StatelessWidget {
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: AppColors.navActiveBg,
+        color: ServiceVacationColors.softBlue,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE0ECFA)),
+        border: Border.all(color: ServiceVacationColors.borderBlue),
       ),
-      child: Icon(icon, color: AppColors.textHeading, size: 19),
+      child: Icon(icon, color: ServiceVacationColors.blue, size: 19),
     );
   }
 }
