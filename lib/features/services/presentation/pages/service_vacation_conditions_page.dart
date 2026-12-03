@@ -200,7 +200,8 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                       color: ServiceVacationColors.surface,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: ServiceVacationColors.borderBlue,
+                        color: ServiceVacationColors.outlineTile,
+                        width: 1.2,
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -321,7 +322,10 @@ class _HeroOverviewCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: ServiceVacationColors.surface,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: ServiceVacationColors.borderBlue),
+                border: Border.all(
+                  color: ServiceVacationColors.outlinePrimary,
+                  width: 1.4,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: ServiceVacationColors.blue.withValues(alpha: 0.10),
@@ -415,9 +419,12 @@ class _ConditionRow extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: ServiceVacationColors.softBlue,
+            color: ServiceVacationColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: ServiceVacationColors.borderBlue),
+            border: Border.all(
+              color: ServiceVacationColors.outlineTile,
+              width: 1.3,
+            ),
           ),
           child: Icon(
             data.icon,
@@ -496,7 +503,10 @@ class _TermsRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: ServiceVacationColors.borderBlue),
+            border: Border.all(
+              color: ServiceVacationColors.outlinePrimary,
+              width: 1.4,
+            ),
           ),
           child: Row(
             children: [

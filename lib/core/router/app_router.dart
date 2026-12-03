@@ -4,13 +4,13 @@ import '../../features/services/presentation/pages/reconnection_step1_page.dart'
 import '../../features/services/presentation/pages/relocation_page.dart';
 import '../../features/services/presentation/pages/service_vacation_conditions_page.dart';
 import '../../features/services/presentation/pages/service_vacation_page.dart';
-import '../../features/services/presentation/pages/service_vacation_step2_page.dart';
+import '../../features/services/presentation/pages/service_vacation_select_services_page.dart';
 import '../../features/services/presentation/widgets/service_vacation_widgets.dart';
 import '../../features/services/presentation/pages/transfer_ownership_page.dart';
 import '../../features/services/presentation/pages/additional_request_page.dart';
 import '../../features/packages/presentation/pages/package_upgrade_page.dart';
 abstract final class AppRoutes {
- static const services = '/services', home = services, reconnection = '/services/reconnection', relocation = '/services/relocation', serviceVacation = '/services/vacation', serviceVacationApply = '/services/vacation/apply', serviceVacationStep2 = '/services/vacation/services', transferOwnership = '/services/transfer-ownership', packageUpgrade = '/packages/upgrade', termination = '/services/termination', refund = '/services/refund', general = '/services/general';
+ static const services = '/services', home = services, reconnection = '/services/reconnection', relocation = '/services/relocation', serviceVacation = '/services/vacation', serviceVacationApply = '/services/vacation/apply', serviceVacationServices = '/services/vacation/services', transferOwnership = '/services/transfer-ownership', packageUpgrade = '/packages/upgrade', termination = '/services/termination', refund = '/services/refund', general = '/services/general';
 }
 final appRouter = GoRouter(initialLocation: AppRoutes.services, routes: [
  GoRoute(path: AppRoutes.services, builder: (_, __) => const ServicesPage()),
@@ -19,8 +19,8 @@ final appRouter = GoRouter(initialLocation: AppRoutes.services, routes: [
  GoRoute(path: AppRoutes.serviceVacation, builder: (_, __) => const ServiceVacationConditionsPage()),
  GoRoute(path: AppRoutes.serviceVacationApply, builder: (_, __) => const ServiceVacationPage()),
  GoRoute(
-  path: AppRoutes.serviceVacationStep2,
-  builder: (_, state) => ServiceVacationStep2Page(
+  path: AppRoutes.serviceVacationServices,
+  builder: (_, state) => ServiceVacationSelectServicesPage(
    draft: state.extra is ServiceVacationDraft ? state.extra as ServiceVacationDraft : null,
   ),
  ),

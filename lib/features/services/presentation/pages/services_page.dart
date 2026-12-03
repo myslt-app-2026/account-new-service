@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_router.dart';
+import '../widgets/service_vacation_widgets.dart';
 
 class ServicesPage extends StatelessWidget {
   const ServicesPage({super.key});
@@ -74,7 +75,7 @@ class ServicesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FC),
+      backgroundColor: ServiceVacationColors.pageBg,
       body: Column(
         children: [
           // ── Top Header with Back Button and Brand Decoration ──
@@ -125,7 +126,7 @@ class ServicesPage extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: const Color(0xFF005DAA),
+      color: ServiceVacationColors.blue,
       child: ClipRect(
         child: Stack(
           children: [
@@ -139,7 +140,8 @@ class ServicesPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.28),
+                    color: ServiceVacationColors.lightStripe
+                        .withValues(alpha: 0.55),
                     width: 11,
                   ),
                 ),
@@ -156,7 +158,8 @@ class ServicesPage extends StatelessWidget {
                   width: 48,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.35),
+                    color: ServiceVacationColors.lightStripe
+                        .withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -171,7 +174,8 @@ class ServicesPage extends StatelessWidget {
                   width: 34,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.35),
+                    color: ServiceVacationColors.brandGreen
+                        .withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -224,12 +228,15 @@ class ServicesPage extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
-          colors: [Color(0xFF004D99), Color(0xFF0064C8)],
+          colors: [
+            ServiceVacationColors.blue,
+            ServiceVacationColors.blueActive,
+          ],
         ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF004D99).withValues(alpha: 0.2),
+            color: ServiceVacationColors.blue.withValues(alpha: 0.22),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -249,7 +256,7 @@ class ServicesPage extends StatelessWidget {
                   width: 72,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00B0FF),
+                    color: ServiceVacationColors.skyBlue,
                     borderRadius: BorderRadius.circular(5),
                   ),
                 ),
@@ -264,7 +271,7 @@ class ServicesPage extends StatelessWidget {
                   width: 62,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF42B244),
+                    color: ServiceVacationColors.brandGreen,
                     borderRadius: BorderRadius.circular(5),
                   ),
                 ),
@@ -319,15 +326,15 @@ class ServicesPage extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: ServiceVacationColors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: const Color(0xFFDCE6F2),
-            width: 1.2,
+            color: ServiceVacationColors.outlineTile,
+            width: 1.3,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.025),
+              color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -337,15 +344,19 @@ class ServicesPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 40,
-              height: 40,
-              decoration: const BoxDecoration(
-                color: Color(0xFFDEF0FF),
-                shape: BoxShape.circle,
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: ServiceVacationColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: ServiceVacationColors.outlineTile,
+                  width: 1.3,
+                ),
               ),
               child: Icon(
                 service.$3,
-                color: const Color(0xFF005DAA),
+                color: ServiceVacationColors.blue,
                 size: 22,
               ),
             ),
@@ -360,14 +371,14 @@ class ServicesPage extends StatelessWidget {
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 14.5,
-                      color: Color(0xFF0A2540),
+                      color: ServiceVacationColors.headingBlue,
                       letterSpacing: -0.2,
                     ),
                   ),
                 ),
                 const Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF005DAA),
+                  color: ServiceVacationColors.blue,
                   size: 20,
                 ),
               ],
@@ -380,7 +391,7 @@ class ServicesPage extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF5A6E85),
+                  color: ServiceVacationColors.textSecondary,
                   height: 1.3,
                 ),
               ),

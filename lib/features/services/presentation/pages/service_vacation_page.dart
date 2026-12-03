@@ -7,6 +7,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/nic_utils.dart';
 import '../widgets/request_widgets.dart';
 import '../widgets/service_vacation_widgets.dart';
+import 'service_vacation_select_services_page.dart';
 
 /// Step 1 of 6 for Service Vacation: collects customer and verification details.
 class ServiceVacationPage extends StatefulWidget {
@@ -18,6 +19,9 @@ class ServiceVacationPage extends StatefulWidget {
 
 class _ServiceVacationPageState extends State<ServiceVacationPage> {
   final _formKey = GlobalKey<FormState>();
+  final _detailsKey = GlobalKey();
+  final _verifyKey = GlobalKey();
+  final _scrollController = ScrollController();
   final _telephoneController = TextEditingController();
   final _customerNameController = TextEditingController();
   final _addressController = TextEditingController();
@@ -40,6 +44,7 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
   void dispose() {
     _mobileController.removeListener(_onMobileChanged);
     _emailController.removeListener(_onEmailChanged);
+    _scrollController.dispose();
     _telephoneController.dispose();
     _customerNameController.dispose();
     _addressController.dispose();
@@ -50,7 +55,7 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
   }
 
   void _onMobileChanged() {
-    final valid = mobileValidator(_mobileController.text) == null;
+    final valid = _validateMobile(_mobileController.text) == null;
     if (valid != _isMobileValid) {
       setState(() => _isMobileValid = valid);
     }
@@ -77,9 +82,14 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
     final digits = (value ?? '').replaceAll(RegExp(r'[\s\-()]'), '');
     if (digits.isEmpty) return 'Enter telephone number';
     if (!RegExp(r'^(?:\+94|0)\d{9}$').hasMatch(digits)) {
-      return 'Enter a valid SLT telephone number';
+      return 'Enter a valid 10-digit SLT telephone number';
     }
     return null;
+  }
+
+  String? _validateMobile(String? value) {
+    final normalized = (value ?? '').replaceAll(RegExp(r'[\s\-()]'), '');
+    return mobileValidator(normalized);
   }
 
   String? _validateNicOrBr(String? value) {
@@ -100,8 +110,30 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
   }
 
   void _handleContinue() {
+    FocusScope.of(context).unfocus();
     setState(() => _showErrors = true);
     if (!(_formKey.currentState?.validate() ?? false)) {
+      final detailsInvalid = _validateTelephone(_telephoneController.text) != null ||
+          requiredText(_customerNameController.text) != null ||
+          requiredText(_addressController.text, min: 4) != null ||
+          _validateNicOrBr(_nicController.text) != null;
+
+      final targetContext =
+          (detailsInvalid ? _detailsKey : _verifyKey).currentContext;
+      if (targetContext != null) {
+        Scrollable.ensureVisible(
+          targetContext,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOut,
+        );
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please complete all required fields to continue.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
       return;
     }
 
@@ -114,7 +146,15 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
       email: _emailController.text.trim(),
     );
 
-    context.push(AppRoutes.serviceVacationStep2, extra: draft);
+    if (GoRouter.maybeOf(context) != null) {
+      context.push(AppRoutes.serviceVacationServices, extra: draft);
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ServiceVacationSelectServicesPage(draft: draft),
+        ),
+      );
+    }
   }
 
   @override
@@ -129,6 +169,7 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
           ),
           Expanded(
             child: SingleChildScrollView(
+              controller: _scrollController,
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Form(
                 key: _formKey,
@@ -139,6 +180,18 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const ServiceVacationStepper(currentStep: 1),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: const LinearProgressIndicator(
+                        value: 1 / 6,
+                        minHeight: 4,
+                        backgroundColor: Color(0xFFD0D8E2),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          ServiceVacationColors.skyBlue,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 20),
                     const ServiceVacationSectionHeader(
                       title: 'Your details',
@@ -148,6 +201,7 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
                     const _InfoBannerCard(),
                     const SizedBox(height: 12),
                     _DetailsCard(
+                      key: _detailsKey,
                       telephoneController: _telephoneController,
                       customerNameController: _customerNameController,
                       addressController: _addressController,
@@ -170,8 +224,9 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
                     ),
                     const SizedBox(height: 14),
                     _MobileVerifyCard(
+                      key: _verifyKey,
                       controller: _mobileController,
-                      validator: mobileValidator,
+                      validator: _validateMobile,
                       isMobileValid: _isMobileValid,
                     ),
                     const SizedBox(height: 12),
@@ -207,7 +262,10 @@ class _InfoBannerCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: ServiceVacationColors.softBlue,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ServiceVacationColors.borderBlue),
+        border: Border.all(
+          color: ServiceVacationColors.outlinePrimary,
+          width: 1.2,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,6 +310,7 @@ class _InfoBannerCard extends StatelessWidget {
 
 class _DetailsCard extends StatelessWidget {
   const _DetailsCard({
+    super.key,
     required this.telephoneController,
     required this.customerNameController,
     required this.addressController,
@@ -405,6 +464,7 @@ class _DetailInputRow extends StatelessWidget {
 
 class _MobileVerifyCard extends StatelessWidget {
   const _MobileVerifyCard({
+    super.key,
     required this.controller,
     required this.validator,
     required this.isMobileValid,
@@ -582,12 +642,12 @@ class _EmailInputCard extends StatelessWidget {
                             ),
                           )
                         : null,
-                    border: _emailBorder(ServiceVacationColors.lightStripe),
+                    border: _emailBorder(ServiceVacationColors.outlinePrimary),
                     enabledBorder:
-                        _emailBorder(ServiceVacationColors.lightStripe),
+                        _emailBorder(ServiceVacationColors.outlinePrimary),
                     focusedBorder: _emailBorder(
                       ServiceVacationColors.blue,
-                      width: 1.6,
+                      width: 1.8,
                     ),
                     errorBorder: _emailBorder(AppColors.error),
                     focusedErrorBorder:
@@ -606,7 +666,7 @@ class _EmailInputCard extends StatelessWidget {
     );
   }
 
-  OutlineInputBorder _emailBorder(Color color, {double width = 1.2}) {
+  OutlineInputBorder _emailBorder(Color color, {double width = 1.4}) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(color: color, width: width),
@@ -628,7 +688,10 @@ class _WhiteCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: ServiceVacationColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: ServiceVacationColors.borderBlue),
+        border: Border.all(
+          color: ServiceVacationColors.outlineTile,
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -653,9 +716,12 @@ class _FieldIconBadge extends StatelessWidget {
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: ServiceVacationColors.softBlue,
+        color: ServiceVacationColors.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: ServiceVacationColors.borderBlue),
+        border: Border.all(
+          color: ServiceVacationColors.outlineTile,
+          width: 1.3,
+        ),
       ),
       child: Icon(icon, color: ServiceVacationColors.blue, size: 19),
     );

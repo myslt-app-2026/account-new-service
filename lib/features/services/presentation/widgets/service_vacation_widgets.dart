@@ -14,14 +14,19 @@ abstract final class ServiceVacationColors {
   static const Color softBlue = Color(0xFFEEF5FF);
   static const Color borderBlue = Color(0xFFDCF1FF);
 
+  // Sampled outline colors from Home pill (#285880) and Top Picks tiles (#6B85A0 / #89A3BA)
+  static const Color outlinePrimary = Color(0xFF285880);
+  static const Color outlineTile = Color(0xFF6B85A0);
+  static const Color outlineMuted = Color(0xFF89A3BA);
+
   static const Color actionGreen = Color(0xFF53D34A);
   static const Color brandGreen = Color(0xFF6BAF64);
   static const Color activeBg = Color(0xFFD9F8D8);
   static const Color activeFg = Color(0xFF3EA63B);
 
-  static const Color pageBg = Color(0xFFE6E6E6);
+  static const Color pageBg = Color(0xFFF5F8FC);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color divider = Color(0xFFE5E7EB);
+  static const Color divider = Color(0xFFDCE6F2);
 
   static const Color textPrimary = Color(0xFF111827);
   static const Color textSecondary = Color(0xFF6B7280);
@@ -254,7 +259,7 @@ class ServiceVacationStepper extends StatelessWidget {
                   height: 1.8,
                   color: step < currentStep
                       ? ServiceVacationColors.blue
-                      : const Color(0xFFCBD5E1),
+                      : ServiceVacationColors.outlineMuted,
                 ),
               ),
           ],
@@ -290,8 +295,8 @@ class _StepCircle extends StatelessWidget {
         border: Border.all(
           color: highlighted
               ? ServiceVacationColors.blue
-              : const Color(0xFFBFC9D6),
-          width: 1.4,
+              : ServiceVacationColors.outlineTile,
+          width: 1.5,
         ),
         boxShadow: isActive
             ? [

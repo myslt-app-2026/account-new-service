@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:account_new_service/core/router/app_router.dart';
 import 'package:account_new_service/features/services/presentation/pages/service_vacation_conditions_page.dart';
-import 'package:account_new_service/features/services/presentation/pages/service_vacation_step2_page.dart';
+import 'package:account_new_service/features/services/presentation/pages/service_vacation_select_services_page.dart';
 
 void main() {
   setUpAll(() {
@@ -61,7 +61,7 @@ void main() {
     expect(find.text('Service Vacation Terms & Conditions'), findsNothing);
   });
 
-  testWidgets('navigates from conditions page through Step 1 to Step 2',
+  testWidgets('navigates Conditions -> Your details (Step 1) -> Services to pause (Step 2)',
       (tester) async {
     appRouter.go(AppRoutes.serviceVacation);
     await tester.pumpWidget(
@@ -76,8 +76,16 @@ void main() {
     await tester.tap(find.text('Start Application'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Step 1 of 6'), findsOneWidget);
     expect(find.text('Your details'), findsOneWidget);
+    expect(find.text('Step 1 of 6'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Please complete all required fields to continue.'),
+      findsOneWidget,
+    );
 
     final fields = find.byType(TextFormField);
     expect(fields, findsNWidgets(6));
@@ -95,13 +103,24 @@ void main() {
 
     expect(find.text('Services to pause'), findsOneWidget);
     expect(find.text('Step 2 of 6'), findsOneWidget);
+
+    await tester.tap(find.text('Broadband'));
+    await tester.tap(find.text('PEO TV'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Continue · 2 selected'), findsOneWidget);
+    await tester.tap(find.text('Continue · 2 selected'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Services Selected'), findsOneWidget);
+    expect(find.text('Broadband, PEO TV'), findsOneWidget);
   });
 
   testWidgets('allows selecting services to pause in Step 2 of 6',
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: ServiceVacationStep2Page(),
+        home: ServiceVacationSelectServicesPage(),
       ),
     );
     await tester.pumpAndSettle();

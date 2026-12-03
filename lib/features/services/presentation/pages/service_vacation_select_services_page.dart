@@ -7,17 +7,18 @@ import '../../../../core/router/app_router.dart';
 import '../widgets/service_vacation_widgets.dart';
 
 /// Step 2 of 6 for Service Vacation: select services to pause during vacation.
-class ServiceVacationStep2Page extends StatefulWidget {
-  const ServiceVacationStep2Page({super.key, this.draft});
+class ServiceVacationSelectServicesPage extends StatefulWidget {
+  const ServiceVacationSelectServicesPage({super.key, this.draft});
 
   final ServiceVacationDraft? draft;
 
   @override
-  State<ServiceVacationStep2Page> createState() =>
-      _ServiceVacationStep2PageState();
+  State<ServiceVacationSelectServicesPage> createState() =>
+      _ServiceVacationSelectServicesPageState();
 }
 
-class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
+class _ServiceVacationSelectServicesPageState
+    extends State<ServiceVacationSelectServicesPage> {
   static const _options = <_ServicePauseOption>[
     _ServicePauseOption(
       id: 'Voice',
@@ -150,9 +151,8 @@ class _ServiceVacationStep2PageState extends State<ServiceVacationStep2Page> {
   @override
   Widget build(BuildContext context) {
     final selectedCount = _selectedIds.length;
-    final buttonLabel = selectedCount == 0
-        ? 'Continue'
-        : 'Continue · $selectedCount selected';
+    final buttonLabel =
+        selectedCount == 0 ? 'Continue' : 'Continue · $selectedCount selected';
 
     return Scaffold(
       backgroundColor: ServiceVacationColors.pageBg,
@@ -265,8 +265,8 @@ class _ServiceOptionCard extends StatelessWidget {
             border: Border.all(
               color: selected
                   ? ServiceVacationColors.blue
-                  : ServiceVacationColors.borderBlue,
-              width: selected ? 1.8 : 1.2,
+                  : ServiceVacationColors.outlineTile,
+              width: selected ? 2.0 : 1.3,
             ),
             boxShadow: [
               BoxShadow(
@@ -284,9 +284,14 @@ class _ServiceOptionCard extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: ServiceVacationColors.softBlue,
+                  color: ServiceVacationColors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: ServiceVacationColors.borderBlue),
+                  border: Border.all(
+                    color: selected
+                        ? ServiceVacationColors.blue
+                        : ServiceVacationColors.outlineTile,
+                    width: 1.3,
+                  ),
                 ),
                 child: Icon(
                   option.icon,
@@ -335,7 +340,7 @@ class _ServiceOptionCard extends StatelessWidget {
                   border: Border.all(
                     color: selected
                         ? ServiceVacationColors.blue
-                        : const Color(0xFF94A3B8),
+                        : ServiceVacationColors.outlineTile,
                     width: 1.6,
                   ),
                 ),
