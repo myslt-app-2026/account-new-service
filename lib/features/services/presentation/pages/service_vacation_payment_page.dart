@@ -37,7 +37,9 @@ class _ServiceVacationPaymentPageState
   static const _dueBg = Color(0xFFFFEFD2);
   static const _dueFg = Color(0xFF8A4B08);
 
-  late final bool _paid = widget.outstanding <= 0;
+  late bool _paid = widget.outstanding <= 0;
+  bool _paying = false;
+  bool _submitting = false;
 
   String _money(double v) {
     final parts = v.toStringAsFixed(2).split('.');
@@ -56,6 +58,42 @@ class _ServiceVacationPaymentPageState
     } else if (GoRouter.maybeOf(context) != null) {
       context.go(AppRoutes.services);
     }
+  }
+
+  /// MOCK: payment always succeeds.
+  /// TODO: open the card payment gateway and wait for the result.
+  Future<void> _pay() async {
+    if (_paying) return;
+    setState(() => _paying = true);
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+    setState(() {
+      _paying = false;
+      _paid = true;
+    });
+  }
+
+  /// MOCK: submit always succeeds.
+  /// TODO: send the Service Vacation request to the SLT API.
+  Future<void> _submit() async {
+    if (!_paid || _submitting) return;
+    setState(() => _submitting = true);
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+    setState(() => _submitting = false);
+
+    final cb = widget.onSubmitted;
+    if (cb != null) {
+      cb();
+      return;
+    }
+    // TODO: open page 9 (Request submitted) once it exists.
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Submitted. Next: Request submitted (page 9)'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -108,7 +146,7 @@ class _ServiceVacationPaymentPageState
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          amount,
+                          _paid && !nothingToPay ? 'Rs. 0.00' : amount,
                           style: AppTextStyles.titleMedium.copyWith(
                             fontSize: 34,
                             fontWeight: FontWeight.w800,
@@ -120,6 +158,67 @@ class _ServiceVacationPaymentPageState
                       ],
                     ),
                   ),
+                  if (!_paid) ...[
+                    const SizedBox(height: 14),
+                    _card(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.credit_card_outlined,
+                                color: ServiceVacationColors.textPrimary,
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                'Credit / debit card',
+                                style: AppTextStyles.titleMedium.copyWith(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: ServiceVacationColors.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: ElevatedButton(
+                              onPressed: _paying ? null : _pay,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _payGreen,
+                                foregroundColor: Colors.white,
+                                disabledBackgroundColor: _payGreen,
+                                disabledForegroundColor: Colors.white70,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              child: _paying
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.4,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : Text(
+                                      'Pay $amount by card',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 14),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -139,6 +238,30 @@ class _ServiceVacationPaymentPageState
             ),
           ),
         ],
+      ),
+      bottomNavigationBar: Container(
+        color: ServiceVacationColors.surface,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!_paid)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  'Pay your outstanding balance to continue',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    fontSize: 13.5,
+                    color: ServiceVacationColors.textSecondary,
+                  ),
+                ),
+              ),
+            ServiceVacationBottomButton(
+              label: _submitting ? 'Submitting...' : 'Submit application',
+              onPressed: (_paid && !_submitting) ? _submit : null,
+              showArrow: false,
+            ),
+          ],
+        ),
       ),
     );
   }
