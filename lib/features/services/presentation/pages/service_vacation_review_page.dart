@@ -80,7 +80,12 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
       cb();
       return;
     }
-    // TODO: open page 7 (Sign digitally) once it exists.
+    // Inside the app: open page 7 (Sign digitally) and pass the step 1 details.
+    if (GoRouter.maybeOf(context) != null) {
+      context.push(AppRoutes.serviceVacationSign, extra: widget.draft);
+      return;
+    }
+    // Preview mode (no router): just show a message.
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Next: Sign digitally (page 7)'),
