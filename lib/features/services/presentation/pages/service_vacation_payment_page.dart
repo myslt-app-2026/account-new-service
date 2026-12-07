@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/router/app_router.dart';
 import '../widgets/service_vacation_widgets.dart';
 
@@ -31,6 +32,22 @@ class ServiceVacationPaymentPage extends StatefulWidget {
 
 class _ServiceVacationPaymentPageState
     extends State<ServiceVacationPaymentPage> {
+  static const _payGreen = Color(0xFF1F7A37);
+  static const _paidBg = Color(0xFFE3F3E8);
+  static const _dueBg = Color(0xFFFFEFD2);
+  static const _dueFg = Color(0xFF8A4B08);
+
+  late final bool _paid = widget.outstanding <= 0;
+
+  String _money(double v) {
+    final parts = v.toStringAsFixed(2).split('.');
+    final whole = parts[0].replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => ',',
+    );
+    return 'Rs. $whole.${parts[1]}';
+  }
+
   void _navigateBack() {
     if (GoRouter.maybeOf(context)?.canPop() ?? false) {
       context.pop();
@@ -43,6 +60,9 @@ class _ServiceVacationPaymentPageState
 
   @override
   Widget build(BuildContext context) {
+    final amount = _money(widget.outstanding);
+    final nothingToPay = widget.outstanding <= 0;
+
     return Scaffold(
       backgroundColor: ServiceVacationColors.pageBg,
       body: Column(
@@ -75,12 +95,99 @@ class _ServiceVacationPaymentPageState
                     title: 'Payment',
                     subtitle: 'Step 6 of 6',
                   ),
+                  const SizedBox(height: 16),
+                  _card(
+                    child: Column(
+                      children: [
+                        Text(
+                          'Outstanding balance',
+                          style: AppTextStyles.bodySmall.copyWith(
+                            fontSize: 14,
+                            color: ServiceVacationColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          amount,
+                          style: AppTextStyles.titleMedium.copyWith(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w800,
+                            color: ServiceVacationColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        _statusChip(),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      nothingToPay
+                          ? 'Nothing to pay now. If your account is in credit, it stays on your account. The Rs. 500 admin fee comes on your next bill.'
+                          : 'Your account must be fully settled before you can submit. The Rs. 500 admin fee comes on your next bill.',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        fontSize: 14,
+                        height: 1.45,
+                        color: ServiceVacationColors.textSecondary,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _statusChip() {
+    final ok = _paid;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: ok ? _paidBg : _dueBg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (ok) ...[
+            const Icon(Icons.check_rounded, size: 18, color: _payGreen),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            ok ? 'Fully settled' : 'Payment due',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: ok ? _payGreen : _dueFg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: ServiceVacationColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: ServiceVacationColors.outlineTile, width: 1.3),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: child,
     );
   }
 }
