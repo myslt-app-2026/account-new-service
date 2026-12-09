@@ -146,9 +146,15 @@ class ServiceVacationBalancePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('One-time admin fee', style: _titleStyle()),
+                    Text(
+                      'One-time admin fee',
+                      style: _titleStyle(),
+                    ),
                     const SizedBox(height: 5),
-                    Text('Added once with your voice rental', style: _bodyStyle()),
+                    Text(
+                      'Added once with your voice rental',
+                      style: _bodyStyle(),
+                    ),
                   ],
                 ),
               ),
@@ -156,12 +162,30 @@ class ServiceVacationBalancePage extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('Rs. 500', style: _amountStyle()),
+                  Text(
+                    'Rs. 500',
+                    style: _amountStyle(),
+                  ),
                   const SizedBox(height: 4),
-                  Text('+ govt. taxes', style: _bodyStyle()),
+                  Text(
+                    '+ govt. taxes',
+                    style: _bodyStyle(),
+                  ),
                 ],
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(
+            color: ServiceVacationColors.divider,
+            height: 1,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Taxes are calculated on your bill at the '
+            'rates that apply then. Nothing to pay '
+            'for this today.',
+            style: _bodyStyle(),
           ),
         ],
       ),
