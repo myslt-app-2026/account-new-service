@@ -239,6 +239,48 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ],
     );
   }
+  Widget _buildRentalRow({
+    required String title,
+    required bool isWaived,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: AppTextStyles.bodyMedium.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: ServiceVacationColors.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          _buildStatusBadge(isWaived: isWaived),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge({required bool isWaived}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+      decoration: BoxDecoration(
+        color: isWaived ? const Color(0xFFE1F5E4) : const Color(0xFFFFF2D6),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        isWaived ? 'Waived' : 'Charged',
+        style: AppTextStyles.bodySmall.copyWith(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: isWaived ? const Color(0xFF278A38) : const Color(0xFF996000),
+        ),
+      ),
+    );
+  }
   TextStyle _titleStyle() {
     return AppTextStyles.titleSmall.copyWith(
       fontSize: 14,
