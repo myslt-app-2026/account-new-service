@@ -91,4 +91,37 @@ class ServiceVacationBalancePage extends StatelessWidget {
       child: child,
     );
   }
+  Widget _buildCardHeader({
+    required IconData icon,
+    required String title,
+  }) {
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: ServiceVacationColors.softBlue,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            icon,
+            size: 23,
+            color: ServiceVacationColors.blue,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            title,
+            style: AppTextStyles.titleSmall.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: ServiceVacationColors.blue,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
