@@ -76,6 +76,19 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ),
     );
   }
+  Widget _buildOutstandingCard() {
+    return _buildCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildCardHeader(
+            icon: Icons.account_balance_wallet_outlined,
+            title: 'PAY NOW',
+          ),
+        ],
+      ),
+    );
+  }
   Widget _buildCard({required Widget child}) {
     return Container(
       width: double.infinity,
