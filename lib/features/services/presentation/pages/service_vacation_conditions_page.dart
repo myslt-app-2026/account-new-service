@@ -28,131 +28,6 @@ class ServiceVacationConditionsPage extends StatelessWidget {
     }
   }
 
-  void _showTermsSheet(BuildContext context) {
-    const terms = [
-      'Service Vacation is available only to the registered SLT account owner upon successful OTP verification.',
-      'Eligible Broadband, PEO TV, and Voice services may be temporarily paused for a maximum of 4 months once per calendar year.',
-      'All outstanding bills and overdue balances must be settled prior to the vacation start date.',
-      'Standard telephone line rental for Megaline and SLT Fibre connections continues to apply during the pause period; Broadband and PEO TV package rentals are waived.',
-      'A one-time administrative fee of Rs. 500 plus applicable government taxes will be billed with the next invoice and is non-refundable once the vacation begins.',
-      'Services resume automatically on the selected vacation end date.',
-    ];
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: ServiceVacationColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: ServiceVacationColors.divider,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: ServiceVacationColors.softBlue,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: ServiceVacationColors.borderBlue,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.description_outlined,
-                      color: ServiceVacationColors.blue,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Service Vacation Terms & Conditions',
-                      style: AppTextStyles.headlineSmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: ServiceVacationColors.headingBlue,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(ctx).size.height * 0.48,
-                ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: terms.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (_, index) => Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${index + 1}.',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: ServiceVacationColors.blue,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          terms[index],
-                          style: AppTextStyles.bodySmall.copyWith(
-                            fontSize: 13,
-                            color: ServiceVacationColors.textPrimary,
-                            height: 1.45,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: ServiceVacationColors.actionGreen,
-                    foregroundColor: AppColors.textOnPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
-                  child: const Text(
-                    'I Understand',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -193,7 +68,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Before you apply',
+                          'Terms & Conditions',
                           style: AppTextStyles.headlineMedium.copyWith(
                             fontSize: 19,
                             fontWeight: FontWeight.w700,
@@ -206,8 +81,6 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                           if (i < _conditions.length - 1)
                             const SizedBox(height: 14),
                         ],
-                        const SizedBox(height: 18),
-                        _TermsRow(onTap: () => _showTermsSheet(context)),
                       ],
                     ),
                   ),
@@ -403,59 +276,6 @@ class _ConditionRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _TermsRow extends StatelessWidget {
-  const _TermsRow({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: ServiceVacationColors.softBlue,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: ServiceVacationColors.outlinePrimary,
-              width: 1.4,
-            ),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.description_outlined,
-                color: ServiceVacationColors.blue,
-                size: 20,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Terms & Conditions',
-                  style: AppTextStyles.labelLarge.copyWith(
-                    color: ServiceVacationColors.blue,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: ServiceVacationColors.blue,
-                size: 22,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

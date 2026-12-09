@@ -12,7 +12,7 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('displays Service Vacation conditions and Terms sheet',
+  testWidgets('displays Service Vacation Terms & Conditions list',
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -23,7 +23,7 @@ void main() {
 
     expect(find.text('Service Vacation'), findsWidgets);
     expect(find.text('Back'), findsOneWidget);
-    expect(find.text('Before you apply'), findsOneWidget);
+    expect(find.text('Terms & Conditions'), findsOneWidget);
     expect(
       find.text(
         'Only the registered owner can apply. Verification is done with an OTP sent to the SLT-registered mobile number.',
@@ -54,20 +54,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Terms & Conditions'), findsOneWidget);
     expect(find.text('Start Application'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Terms & Conditions'));
-    await tester.tap(find.text('Terms & Conditions'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text('Service Vacation Terms & Conditions'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('I Understand'));
-    await tester.pumpAndSettle();
-    expect(find.text('Service Vacation Terms & Conditions'), findsNothing);
   });
 
   testWidgets('navigates Conditions -> Your details (Step 1) -> Services to pause (Step 2)',
