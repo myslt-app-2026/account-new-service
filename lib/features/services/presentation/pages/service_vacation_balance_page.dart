@@ -49,6 +49,11 @@ class ServiceVacationBalancePage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 20),
+                  const ServiceVacationSectionHeader(
+                    title: 'Balance & charges',
+                    subtitle: 'Step 4 of 6',
+                  ),
                 ],
               ),
             ),
