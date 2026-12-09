@@ -86,12 +86,26 @@ class ServiceVacationBalancePage extends StatelessWidget {
             title: 'PAY NOW',
           ),
           const SizedBox(height: 16),
-          Column(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Outstanding balance', style: _titleStyle()),
-              const SizedBox(height: 5),
-              Text('Up to today, from your SLT bill', style: _bodyStyle()),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Outstanding balance', style: _titleStyle()),
+                    const SizedBox(height: 5),
+                    Text('Up to today, from your SLT bill', style: _bodyStyle()),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                outstandingBalance == null
+                    ? 'Rs. [Amount]'
+                    : 'Rs. ${outstandingBalance!.toStringAsFixed(2)}',
+                style: _amountStyle(),
+              ),
             ],
           ),
         ],
