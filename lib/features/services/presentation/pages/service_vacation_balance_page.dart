@@ -191,6 +191,48 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ),
     );
   }
+  Widget _buildMonthlyRentalCard() {
+    final broadbandPaused = selectedServices.any(
+      (service) => service.toLowerCase().contains('broadband'),
+    );
+
+    final peoTvPaused = selectedServices.any(
+      (service) => service.toLowerCase().contains('peo'),
+    );
+
+    return _buildCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildCardHeader(
+            icon: Icons.calendar_today_outlined,
+            title: 'Monthly rental during vacation',
+          ),
+          const SizedBox(height: 8),
+          _buildRentalRow(
+            title: 'Telephone line rental',
+            isWaived: false,
+          ),
+          const Divider(
+            color: ServiceVacationColors.divider,
+            height: 1,
+          ),
+          _buildRentalRow(
+            title: 'Broadband rental',
+            isWaived: broadbandPaused,
+          ),
+          const Divider(
+            color: ServiceVacationColors.divider,
+            height: 1,
+          ),
+          _buildRentalRow(
+            title: 'PEO TV rental',
+            isWaived: peoTvPaused,
+          ),
+        ],
+      ),
+    );
+  }
   Widget _buildCard({required Widget child}) {
     return Container(
       width: double.infinity,
