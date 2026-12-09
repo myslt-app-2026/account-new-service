@@ -20,6 +20,15 @@ class ServiceVacationBalancePage extends StatelessWidget {
   final DateTime? resumeDate;
   final double? outstandingBalance;
 
+  void _handleContinue(BuildContext context) {
+    // Connect Step 5 - Review & Declaration here.
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Continue to declaration'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -59,6 +68,11 @@ class ServiceVacationBalancePage extends StatelessWidget {
             ),
           ),
         ],
+      ),
+      bottomNavigationBar: ServiceVacationBottomButton(
+        label: 'Continue to declaration',
+        onPressed: () => _handleContinue(context),
+        showArrow: true,
       ),
     );
   }
