@@ -124,4 +124,27 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ],
     );
   }
+  TextStyle _titleStyle() {
+    return AppTextStyles.titleSmall.copyWith(
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      color: ServiceVacationColors.textPrimary,
+    );
+  }
+
+  TextStyle _bodyStyle() {
+    return AppTextStyles.bodySmall.copyWith(
+      fontSize: 12.5,
+      height: 1.5,
+      color: ServiceVacationColors.textSecondary,
+    );
+  }
+
+  TextStyle _amountStyle() {
+    return AppTextStyles.titleMedium.copyWith(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: ServiceVacationColors.textPrimary,
+    );
+  }
 }
