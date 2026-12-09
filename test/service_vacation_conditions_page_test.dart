@@ -24,9 +24,16 @@ void main() {
     expect(find.text('Service Vacation'), findsWidgets);
     expect(find.text('Back'), findsOneWidget);
     expect(find.text('Before you apply'), findsOneWidget);
-    expect(find.text('Only the registered owner can apply.'), findsOneWidget);
     expect(
-      find.text('Services can be paused for up to 4 months, once a year.'),
+      find.text(
+        'Only the registered owner can apply. Verification is done with an OTP sent to the SLT-registered mobile number.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Services can be paused for up to 4 months, once a year, and resume automatically on the selected date.',
+      ),
       findsOneWidget,
     );
     expect(
@@ -36,12 +43,14 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Line rental is still charged for Megaline and SLT Fibre.'),
+      find.text(
+        'Line rental is still charged for Megaline and SLT Fibre. Broadband and PEO TV rentals are waived.',
+      ),
       findsOneWidget,
     );
     expect(
       find.text(
-        'A one-time Rs. 500 admin fee + government taxes will be added to your next bill with the voice rental.',
+        'A one-time Rs. 500 admin fee + government taxes will be added to the next bill with the voice rental. This fee is not refunded once the vacation starts.',
       ),
       findsOneWidget,
     );

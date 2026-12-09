@@ -10,34 +10,12 @@ import '../widgets/service_vacation_widgets.dart';
 class ServiceVacationConditionsPage extends StatelessWidget {
   const ServiceVacationConditionsPage({super.key});
 
-  static const _conditions = <_ConditionData>[
-    _ConditionData(
-      icon: Icons.person_outline_rounded,
-      title: 'Only the registered owner can apply.',
-      subtitle:
-          'Verification is done with an OTP sent to the SLT-registered mobile number.',
-    ),
-    _ConditionData(
-      icon: Icons.calendar_month_outlined,
-      title: 'Services can be paused for up to 4 months, once a year.',
-      subtitle: 'They will resume automatically on the selected date.',
-    ),
-    _ConditionData(
-      icon: Icons.description_outlined,
-      title: 'Any outstanding bill must be settled before the vacation starts.',
-    ),
-    _ConditionData(
-      icon: Icons.layers_outlined,
-      title: 'Line rental is still charged for Megaline and SLT Fibre.',
-      subtitle:
-          'Broadband and PEO TV rentals are waived during the vacation period.',
-    ),
-    _ConditionData(
-      icon: Icons.toll_outlined,
-      title:
-          'A one-time Rs. 500 admin fee + government taxes will be added to your next bill with the voice rental.',
-      subtitle: 'This fee is not refunded once the vacation starts.',
-    ),
+  static const _conditions = <String>[
+    'Only the registered owner can apply. Verification is done with an OTP sent to the SLT-registered mobile number.',
+    'Services can be paused for up to 4 months, once a year, and resume automatically on the selected date.',
+    'Any outstanding bill must be settled before the vacation starts.',
+    'Line rental is still charged for Megaline and SLT Fibre. Broadband and PEO TV rentals are waived.',
+    'A one-time Rs. 500 admin fee + government taxes will be added to the next bill with the voice rental. This fee is not refunded once the vacation starts.',
   ];
 
   void _navigateBack(BuildContext context) {
@@ -224,7 +202,7 @@ class ServiceVacationConditionsPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
                         for (var i = 0; i < _conditions.length; i++) ...[
-                          _ConditionRow(data: _conditions[i]),
+                          _ConditionRow(text: _conditions[i]),
                           if (i < _conditions.length - 1)
                             const SizedBox(height: 14),
                         ],
@@ -393,22 +371,10 @@ class _HeroOverviewCard extends StatelessWidget {
   }
 }
 
-class _ConditionData {
-  const _ConditionData({
-    required this.icon,
-    required this.title,
-    this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-}
-
 class _ConditionRow extends StatelessWidget {
-  const _ConditionRow({required this.data});
+  const _ConditionRow({required this.text});
 
-  final _ConditionData data;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -416,68 +382,23 @@ class _ConditionRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: ServiceVacationColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: ServiceVacationColors.outlineTile,
-              width: 1.3,
-            ),
-          ),
-          child: Icon(
-            data.icon,
+          margin: const EdgeInsets.only(top: 7),
+          width: 6,
+          height: 6,
+          decoration: const BoxDecoration(
             color: ServiceVacationColors.blue,
-            size: 22,
+            shape: BoxShape.circle,
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 12),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: 7),
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: ServiceVacationColors.blue,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        data.title,
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w400,
-                          color: ServiceVacationColors.textPrimary,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                if (data.subtitle != null)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 14, top: 3),
-                    child: Text(
-                      data.subtitle!,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        fontSize: 12.5,
-                        color: ServiceVacationColors.textSecondary,
-                        height: 1.38,
-                      ),
-                    ),
-                  ),
-              ],
+          child: Text(
+            text,
+            style: AppTextStyles.bodyMedium.copyWith(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w400,
+              color: ServiceVacationColors.textPrimary,
+              height: 1.45,
             ),
           ),
         ),
