@@ -114,6 +114,16 @@ void main() {
     expect(find.text('Resume date'), findsOneWidget);
     expect(find.text('90 days selected'), findsOneWidget);
     expect(find.text('Max 4 months'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Balance & charges'), findsOneWidget);
+    expect(find.text('Step 4 of 6'), findsOneWidget);
+    expect(find.text('PAY NOW'), findsOneWidget);
+    expect(find.text('ON YOUR NEXT BILL'), findsOneWidget);
+    expect(find.text('Monthly rental during vacation'), findsOneWidget);
+    expect(find.text('Continue to declaration'), findsOneWidget);
   });
 
   testWidgets('allows selecting services to pause in Step 2 of 6',
