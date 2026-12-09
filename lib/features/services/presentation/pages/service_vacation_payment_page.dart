@@ -5,24 +5,27 @@ import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/router/app_router.dart';
 import '../widgets/service_vacation_widgets.dart';
 
-/// Step 6 of 6 for Service Vacation: Payment (UI page 8, and page 12 when
-/// the balance is already Rs. 0.00).
+/// Step 6 of 6 for Service Vacation: Payment (UI pages 8 and 12).
+///
+/// - [outstanding] > 0  -> "Payment due" screen (UI page 8). The user
+///   pays by card first, then the Submit button turns blue.
+/// - [outstanding] == 0 -> "Fully settled" screen (UI page 12).
+/// - [outstanding] == null -> placeholders from the UI PDF.
 class ServiceVacationPaymentPage extends StatefulWidget {
   const ServiceVacationPaymentPage({
     super.key,
     this.draft,
-    this.outstanding = 1250.0,
+    this.outstanding,
     this.onSubmitted,
   });
 
   /// Details from step 1.
   final ServiceVacationDraft? draft;
 
-  /// Outstanding balance from step 4. 0 means nothing to pay.
-  /// TODO: get the real amount from the SLT bill API.
-  final double outstanding;
+  /// Outstanding balance in rupees (from step 4).
+  final double? outstanding;
 
-  /// Called after the application is submitted (go to the Request submitted page).
+  /// Called when the application is submitted (go to the Request submitted page).
   final VoidCallback? onSubmitted;
 
   @override
@@ -32,20 +35,26 @@ class ServiceVacationPaymentPage extends StatefulWidget {
 
 class _ServiceVacationPaymentPageState
     extends State<ServiceVacationPaymentPage> {
-  static const _payGreen = Color(0xFF1F7A37);
-  static const _paidBg = Color(0xFFE3F3E8);
-  static const _dueBg = Color(0xFFFFEFD2);
-  static const _dueFg = Color(0xFF8A4B08);
+  static const _green = Color(0xFF1F7A37);
+  static const _greenBg = Color(0xFFE3F3E8);
+  static const _amberFg = Color(0xFF8A4B00);
+  static const _amberBg = Color(0xFFFFEFD0);
 
-  late bool _paid = widget.outstanding <= 0;
   bool _paying = false;
-  bool _submitting = false;
+  bool _paid = false;
 
-  String _money(double v) {
-    final parts = v.toStringAsFixed(2).split('.');
+  bool get _settled =>
+      widget.outstanding != null && widget.outstanding! <= 0;
+
+  bool get _canSubmit => _settled || _paid;
+
+  String get _amountText {
+    final a = widget.outstanding;
+    if (a == null) return 'Rs. [Outstanding]';
+    final parts = a.toStringAsFixed(2).split('.');
     final whole = parts[0].replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => ',',
+      (m) => ',',
     );
     return 'Rs. $whole.${parts[1]}';
   }
@@ -60,10 +69,10 @@ class _ServiceVacationPaymentPageState
     }
   }
 
-  /// MOCK: payment always succeeds.
-  /// TODO: open the card payment gateway and wait for the result.
-  Future<void> _pay() async {
-    if (_paying) return;
+  /// MOCK: pretends the card payment worked.
+  /// TODO: open the SLT payment gateway and wait for the result.
+  Future<void> _payByCard() async {
+    if (_paying || _paid) return;
     setState(() => _paying = true);
     await Future<void>.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
@@ -73,21 +82,29 @@ class _ServiceVacationPaymentPageState
     });
   }
 
-  /// MOCK: submit always succeeds.
-  /// TODO: send the Service Vacation request to the SLT API.
-  Future<void> _submit() async {
-    if (!_paid || _submitting) return;
-    setState(() => _submitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    if (!mounted) return;
-    setState(() => _submitting = false);
+  void _submit() {
+    if (!_canSubmit) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pay your outstanding balance to continue'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
 
     final cb = widget.onSubmitted;
     if (cb != null) {
       cb();
       return;
     }
-    // TODO: open page 9 (Request submitted) once it exists.
+    // Inside the app: open page 9 (Request submitted).
+    // TODO: submit the application to the SLT API first.
+    if (GoRouter.maybeOf(context) != null) {
+      context.push(AppRoutes.serviceVacationSubmitted, extra: widget.draft);
+      return;
+    }
+    // Preview mode (no router): just show a message.
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Submitted. Next: Request submitted (page 9)'),
@@ -98,9 +115,6 @@ class _ServiceVacationPaymentPageState
 
   @override
   Widget build(BuildContext context) {
-    final amount = _money(widget.outstanding);
-    final nothingToPay = widget.outstanding <= 0;
-
     return Scaffold(
       backgroundColor: ServiceVacationColors.pageBg,
       body: Column(
@@ -135,6 +149,10 @@ class _ServiceVacationPaymentPageState
                   ),
                   const SizedBox(height: 16),
                   _card(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 20,
+                    ),
                     child: Column(
                       children: [
                         Text(
@@ -145,21 +163,24 @@ class _ServiceVacationPaymentPageState
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                          _paid && !nothingToPay ? 'Rs. 0.00' : amount,
-                          style: AppTextStyles.titleMedium.copyWith(
-                            fontSize: 34,
-                            fontWeight: FontWeight.w800,
-                            color: ServiceVacationColors.textPrimary,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _settled ? 'Rs. 0.00' : _amountText,
+                            style: AppTextStyles.titleMedium.copyWith(
+                              fontSize: 36,
+                              fontWeight: FontWeight.w800,
+                              color: ServiceVacationColors.textPrimary,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        _statusChip(),
+                        const SizedBox(height: 12),
+                        _chip(),
                       ],
                     ),
                   ),
-                  if (!_paid) ...[
-                    const SizedBox(height: 14),
+                  const SizedBox(height: 14),
+                  if (!_settled) ...[
                     _card(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,6 +189,7 @@ class _ServiceVacationPaymentPageState
                             children: [
                               const Icon(
                                 Icons.credit_card_outlined,
+                                size: 24,
                                 color: ServiceVacationColors.textPrimary,
                               ),
                               const SizedBox(width: 12),
@@ -186,44 +208,40 @@ class _ServiceVacationPaymentPageState
                             width: double.infinity,
                             height: 48,
                             child: ElevatedButton(
-                              onPressed: _paying ? null : _pay,
+                              onPressed: (_paying || _paid) ? null : _payByCard,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: _payGreen,
+                                backgroundColor: _green,
+                                disabledBackgroundColor:
+                                    _paid ? _green : const Color(0xFF6FAE82),
                                 foregroundColor: Colors.white,
-                                disabledBackgroundColor: _payGreen,
-                                disabledForegroundColor: Colors.white70,
+                                disabledForegroundColor: Colors.white,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
-                              child: _paying
-                                  ? const SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.4,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : Text(
-                                      'Pay $amount by card',
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
+                              child: Text(
+                                _paid
+                                    ? 'Paid'
+                                    : _paying
+                                        ? 'Processing...'
+                                        : 'Pay $_amountText by card',
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
+                    const SizedBox(height: 12),
                   ],
-                  const SizedBox(height: 14),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(
-                      nothingToPay
+                      _settled
                           ? 'Nothing to pay now. If your account is in credit, it stays on your account. The Rs. 500 admin fee comes on your next bill.'
                           : 'Your account must be fully settled before you can submit. The Rs. 500 admin fee comes on your next bill.',
                       style: AppTextStyles.bodySmall.copyWith(
@@ -239,54 +257,50 @@ class _ServiceVacationPaymentPageState
           ),
         ],
       ),
-      bottomNavigationBar: Container(
-        color: ServiceVacationColors.surface,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!_paid)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  'Pay your outstanding balance to continue',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    fontSize: 13.5,
-                    color: ServiceVacationColors.textSecondary,
-                  ),
-                ),
-              ),
-            ServiceVacationBottomButton(
-              label: _submitting ? 'Submitting...' : 'Submit application',
-              onPressed: (_paid && !_submitting) ? _submit : null,
-              showArrow: false,
-            ),
-          ],
-        ),
+      bottomNavigationBar: _BlueBottomBar(
+        label: 'Submit application',
+        hint: _canSubmit ? null : 'Pay your outstanding balance to continue',
+        // Blue like the UI. Grey only while the payment is still due (UI page 8).
+        enabledLook: _canSubmit,
+        onPressed: _submit,
       ),
     );
   }
 
-  Widget _statusChip() {
-    final ok = _paid;
+  Widget _chip() {
+    final Color bg;
+    final Color fg;
+    final String text;
+    IconData? icon;
+    if (_settled || _paid) {
+      bg = _greenBg;
+      fg = _green;
+      text = _settled ? 'Fully settled' : 'Paid';
+      icon = Icons.check_rounded;
+    } else {
+      bg = _amberBg;
+      fg = _amberFg;
+      text = 'Payment due';
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: ok ? _paidBg : _dueBg,
+        color: bg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (ok) ...[
-            const Icon(Icons.check_rounded, size: 18, color: _payGreen),
+          if (icon != null) ...[
+            Icon(icon, size: 16, color: fg),
             const SizedBox(width: 6),
           ],
           Text(
-            ok ? 'Fully settled' : 'Payment due',
+            text,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: ok ? _payGreen : _dueFg,
+              color: fg,
             ),
           ),
         ],
@@ -294,10 +308,13 @@ class _ServiceVacationPaymentPageState
     );
   }
 
-  Widget _card({required Widget child}) {
+  Widget _card({
+    required Widget child,
+    EdgeInsetsGeometry padding = const EdgeInsets.all(16),
+  }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: padding,
       decoration: BoxDecoration(
         color: ServiceVacationColors.surface,
         borderRadius: BorderRadius.circular(18),
@@ -311,6 +328,79 @@ class _ServiceVacationPaymentPageState
         ],
       ),
       child: child,
+    );
+  }
+}
+
+/// Bottom button bar. Blue like the UI design; [enabledLook] false shows the
+/// grey "not ready yet" look from UI page 8 (the button can still be tapped
+/// and will explain why it cannot continue).
+class _BlueBottomBar extends StatelessWidget {
+  const _BlueBottomBar({
+    required this.label,
+    required this.onPressed,
+    this.hint,
+    this.enabledLook = true,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final String? hint;
+  final bool enabledLook;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: ServiceVacationColors.surface,
+        border: Border(top: BorderSide(color: ServiceVacationColors.divider)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (hint != null) ...[
+                Text(
+                  hint!,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    fontSize: 14,
+                    color: ServiceVacationColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: enabledLook
+                        ? ServiceVacationColors.blue
+                        : const Color(0xFFC9D0DD),
+                    foregroundColor:
+                        enabledLook ? Colors.white : const Color(0xFF3E4A5E),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
