@@ -30,12 +30,26 @@ class ServiceVacationBalancePage extends StatelessWidget {
             title: 'Service Vacation',
             onBack: () => Navigator.of(context).maybePop(),
           ),
-          const Expanded(
+          Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [],
+                children: [
+                  const ServiceVacationStepper(currentStep: 4),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: const LinearProgressIndicator(
+                      value: 4 / 6,
+                      minHeight: 4,
+                      backgroundColor: ServiceVacationColors.divider,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        ServiceVacationColors.skyBlue,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
