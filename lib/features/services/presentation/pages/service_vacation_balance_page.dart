@@ -129,6 +129,19 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ),
     );
   }
+  Widget _buildAdminFeeCard() {
+    return _buildCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildCardHeader(
+            icon: Icons.receipt_long_outlined,
+            title: 'ON YOUR NEXT BILL',
+          ),
+        ],
+      ),
+    );
+  }
   Widget _buildCard({required Widget child}) {
     return Container(
       width: double.infinity,
