@@ -76,4 +76,19 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ),
     );
   }
+  Widget _buildCard({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: ServiceVacationColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: ServiceVacationColors.outlineMuted,
+          width: 1,
+        ),
+      ),
+      child: child,
+    );
+  }
 }
