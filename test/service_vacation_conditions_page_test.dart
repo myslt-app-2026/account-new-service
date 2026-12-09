@@ -108,8 +108,12 @@ void main() {
     await tester.tap(find.text('Continue · 2 selected'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Services Selected'), findsOneWidget);
-    expect(find.text('Broadband, PEO TV'), findsOneWidget);
+    expect(find.text('Vacation period'), findsOneWidget);
+    expect(find.text('Step 3 of 6'), findsOneWidget);
+    expect(find.text('Deactivation date'), findsOneWidget);
+    expect(find.text('Resume date'), findsOneWidget);
+    expect(find.text('90 days selected'), findsOneWidget);
+    expect(find.text('Max 4 months'), findsOneWidget);
   });
 
   testWidgets('allows selecting services to pause in Step 2 of 6',

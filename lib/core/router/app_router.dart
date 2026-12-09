@@ -4,13 +4,14 @@ import '../../features/services/presentation/pages/reconnection_step1_page.dart'
 import '../../features/services/presentation/pages/relocation_page.dart';
 import '../../features/services/presentation/pages/service_vacation_conditions_page.dart';
 import '../../features/services/presentation/pages/service_vacation_page.dart';
+import '../../features/services/presentation/pages/service_vacation_period_page.dart';
 import '../../features/services/presentation/pages/service_vacation_select_services_page.dart';
 import '../../features/services/presentation/widgets/service_vacation_widgets.dart';
 import '../../features/services/presentation/pages/transfer_ownership_page.dart';
 import '../../features/services/presentation/pages/additional_request_page.dart';
 import '../../features/packages/presentation/pages/package_upgrade_page.dart';
 abstract final class AppRoutes {
- static const services = '/services', home = services, reconnection = '/services/reconnection', relocation = '/services/relocation', serviceVacation = '/services/vacation', serviceVacationApply = '/services/vacation/apply', serviceVacationServices = '/services/vacation/services', transferOwnership = '/services/transfer-ownership', packageUpgrade = '/packages/upgrade', termination = '/services/termination', refund = '/services/refund', general = '/services/general';
+ static const services = '/services', home = services, reconnection = '/services/reconnection', relocation = '/services/relocation', serviceVacation = '/services/vacation', serviceVacationApply = '/services/vacation/apply', serviceVacationServices = '/services/vacation/services', serviceVacationPeriod = '/services/vacation/period', transferOwnership = '/services/transfer-ownership', packageUpgrade = '/packages/upgrade', termination = '/services/termination', refund = '/services/refund', general = '/services/general';
 }
 final appRouter = GoRouter(initialLocation: AppRoutes.services, routes: [
  GoRoute(path: AppRoutes.services, builder: (_, __) => const ServicesPage()),
@@ -23,6 +24,19 @@ final appRouter = GoRouter(initialLocation: AppRoutes.services, routes: [
   builder: (_, state) => ServiceVacationSelectServicesPage(
    draft: state.extra is ServiceVacationDraft ? state.extra as ServiceVacationDraft : null,
   ),
+ ),
+ GoRoute(
+  path: AppRoutes.serviceVacationPeriod,
+  builder: (_, state) {
+   final extra = state.extra;
+   if (extra is ({ServiceVacationDraft? draft, List<String> selectedServices})) {
+    return ServiceVacationPeriodPage(
+     draft: extra.draft,
+     selectedServices: extra.selectedServices,
+    );
+   }
+   return const ServiceVacationPeriodPage();
+  },
  ),
  GoRoute(path: AppRoutes.transferOwnership, builder: (_, __) => const TransferOwnershipPage()),
  GoRoute(path: AppRoutes.packageUpgrade, builder: (_, __) => const PackageUpgradePage()),

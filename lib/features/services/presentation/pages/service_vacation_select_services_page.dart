@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/router/app_router.dart';
 import '../widgets/service_vacation_widgets.dart';
+import 'service_vacation_period_page.dart';
 
 /// Step 2 of 6 for Service Vacation: select services to pause during vacation.
 class ServiceVacationSelectServicesPage extends StatefulWidget {
@@ -82,70 +83,21 @@ class _ServiceVacationSelectServicesPageState
         .toList();
     final draft = widget.draft;
 
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            const Icon(
-              Icons.check_circle_rounded,
-              color: ServiceVacationColors.activeFg,
-              size: 26,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Services Selected',
-                style: AppTextStyles.headlineSmall.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Step 2 of 6 selection is ready to continue.',
-              style: AppTextStyles.bodySmall.copyWith(
-                fontSize: 13,
-                color: ServiceVacationColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ServiceVacationSummaryLine(
-              'Services',
-              selectedOrdered.join(', '),
-            ),
-            if (draft != null) ...[
-              ServiceVacationSummaryLine('Telephone', draft.telephone),
-              ServiceVacationSummaryLine('Name', draft.customerName),
-              ServiceVacationSummaryLine('Mobile', draft.mobile),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Edit'),
+    if (GoRouter.maybeOf(context) != null) {
+      context.push(
+        AppRoutes.serviceVacationPeriod,
+        extra: (draft: draft, selectedServices: selectedOrdered),
+      );
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ServiceVacationPeriodPage(
+            draft: draft,
+            selectedServices: selectedOrdered,
           ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              context.go(AppRoutes.services);
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: ServiceVacationColors.actionGreen,
-              foregroundColor: AppColors.textOnPrimary,
-            ),
-            child: const Text('Done'),
-          ),
-        ],
-      ),
-    );
+        ),
+      );
+    }
   }
 
   @override
