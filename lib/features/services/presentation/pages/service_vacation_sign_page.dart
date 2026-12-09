@@ -92,8 +92,19 @@ class _ServiceVacationSignPageState extends State<ServiceVacationSignPage> {
   }
 
   Future<void> _sign() async {
+    if (_busy) return;
     final code = _otp.text;
-    if (code.length != 6 || _busy) return;
+    // The button is always blue; if the code is not complete, tell the user.
+    if (code.length != 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter the 6-digit code'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      _focus.requestFocus();
+      return;
+    }
     setState(() => _busy = true);
     final ok = await _verify(code);
     if (!mounted) return;
@@ -136,8 +147,6 @@ class _ServiceVacationSignPageState extends State<ServiceVacationSignPage> {
 
   @override
   Widget build(BuildContext context) {
-    final complete = _otp.text.length == 6;
-
     return Scaffold(
       backgroundColor: ServiceVacationColors.pageBg,
       body: Column(
@@ -305,9 +314,9 @@ class _ServiceVacationSignPageState extends State<ServiceVacationSignPage> {
           ),
         ],
       ),
-      bottomNavigationBar: ServiceVacationBottomButton(
+      bottomNavigationBar: _BlueBottomBar(
         label: _busy ? 'Verifying...' : 'Verify & sign',
-        onPressed: (complete && !_busy) ? _sign : null,
+        onPressed: _busy ? null : _sign,
         showArrow: false,
       ),
     );
@@ -402,6 +411,69 @@ class _OtpBoxes extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Bottom button bar that is always blue, like the UI design.
+class _BlueBottomBar extends StatelessWidget {
+  const _BlueBottomBar({
+    required this.label,
+    required this.onPressed,
+    this.showArrow = true,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool showArrow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: ServiceVacationColors.surface,
+        border: Border(top: BorderSide(color: ServiceVacationColors.divider)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: SizedBox(
+            width: double.infinity,
+            height: 54,
+            child: ElevatedButton(
+              onPressed: onPressed,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ServiceVacationColors.blue,
+                disabledBackgroundColor: ServiceVacationColors.blue,
+                foregroundColor: Colors.white,
+                disabledForegroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                  if (showArrow) ...[
+                    const SizedBox(width: 8),
+                    const Icon(Icons.arrow_forward_rounded, size: 20),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
