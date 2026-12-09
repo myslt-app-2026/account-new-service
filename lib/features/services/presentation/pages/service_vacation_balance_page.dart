@@ -85,6 +85,15 @@ class ServiceVacationBalancePage extends StatelessWidget {
             icon: Icons.account_balance_wallet_outlined,
             title: 'PAY NOW',
           ),
+          const SizedBox(height: 16),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Outstanding balance', style: _titleStyle()),
+              const SizedBox(height: 5),
+              Text('Up to today, from your SLT bill', style: _bodyStyle()),
+            ],
+          ),
         ],
       ),
     );
