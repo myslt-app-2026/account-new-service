@@ -155,14 +155,28 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
       return;
     }
 
-    // Connect Step 4 here when Balance & Charges is ready.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Vacation period selected: $_selectedDays days',
+    if (GoRouter.maybeOf(context) != null) {
+      context.push(
+        AppRoutes.serviceVacationBalance,
+        extra: (
+          draft: widget.draft,
+          selectedServices: widget.selectedServices,
+          deactivationDate: _startDate,
+          resumeDate: _endDate,
         ),
-      ),
-    );
+      );
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ServiceVacationBalancePage(
+            draft: widget.draft,
+            selectedServices: widget.selectedServices,
+            deactivationDate: _startDate,
+            resumeDate: _endDate,
+          ),
+        ),
+      );
+    }
   }
 
   @override
