@@ -63,6 +63,12 @@ class ServiceVacationBalancePage extends StatelessWidget {
                     title: 'Balance & charges',
                     subtitle: 'Step 4 of 6',
                   ),
+                  const SizedBox(height: 20),
+                  _buildOutstandingCard(),
+                  const SizedBox(height: 14),
+                  _buildAdminFeeCard(),
+                  const SizedBox(height: 14),
+                  _buildMonthlyRentalCard(),
                 ],
               ),
             ),
@@ -76,6 +82,7 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildOutstandingCard() {
     return _buildCard(
       child: Column(
@@ -129,6 +136,7 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildAdminFeeCard() {
     return _buildCard(
       child: Column(
@@ -191,6 +199,7 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildMonthlyRentalCard() {
     final broadbandPaused = selectedServices.any(
       (service) => service.toLowerCase().contains('broadband'),
@@ -233,6 +242,7 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildCard({required Widget child}) {
     return Container(
       width: double.infinity,
@@ -248,6 +258,7 @@ class ServiceVacationBalancePage extends StatelessWidget {
       child: child,
     );
   }
+
   Widget _buildCardHeader({
     required IconData icon,
     required String title,
@@ -281,6 +292,7 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildRentalRow({
     required String title,
     required bool isWaived,
@@ -323,6 +335,7 @@ class ServiceVacationBalancePage extends StatelessWidget {
       ),
     );
   }
+
   TextStyle _titleStyle() {
     return AppTextStyles.titleSmall.copyWith(
       fontSize: 14,
