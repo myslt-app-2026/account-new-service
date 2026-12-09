@@ -93,9 +93,15 @@ class ServiceVacationBalancePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Outstanding balance', style: _titleStyle()),
+                    Text(
+                      'Outstanding balance',
+                      style: _titleStyle(),
+                    ),
                     const SizedBox(height: 5),
-                    Text('Up to today, from your SLT bill', style: _bodyStyle()),
+                    Text(
+                      'Up to today, from your SLT bill',
+                      style: _bodyStyle(),
+                    ),
                   ],
                 ),
               ),
@@ -107,6 +113,17 @@ class ServiceVacationBalancePage extends StatelessWidget {
                 style: _amountStyle(),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(
+            color: ServiceVacationColors.divider,
+            height: 1,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Your account must be fully settled before '
+            'the vacation can start.',
+            style: _bodyStyle(),
           ),
         ],
       ),
