@@ -138,6 +138,31 @@ class ServiceVacationBalancePage extends StatelessWidget {
             icon: Icons.receipt_long_outlined,
             title: 'ON YOUR NEXT BILL',
           ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('One-time admin fee', style: _titleStyle()),
+                    const SizedBox(height: 5),
+                    Text('Added once with your voice rental', style: _bodyStyle()),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('Rs. 500', style: _amountStyle()),
+                  const SizedBox(height: 4),
+                  Text('+ govt. taxes', style: _bodyStyle()),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     );
