@@ -8,8 +8,7 @@ import '../widgets/service_vacation_widgets.dart';
 
 /// Step 5 of 6 for Service Vacation: Review & declaration (UI page 6).
 ///
-/// Uses Member 01's shared widgets (top bar, stepper, section header, bottom
-/// button). Everything this page shows is passed in, so it can be wired to the
+/// Everything this page shows is passed in, so it can be wired to the
 /// earlier steps later. Missing values show the placeholders from the UI PDF.
 class ServiceVacationReviewPage extends StatefulWidget {
   const ServiceVacationReviewPage({
@@ -75,6 +74,17 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
   }
 
   void _continue() {
+    // The button is always blue; if a box is not ticked, tell the user.
+    if (!_allChecked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please tick all the declarations to continue'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     final cb = widget.onContinue;
     if (cb != null) {
       cb();
@@ -235,9 +245,9 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
           ),
         ],
       ),
-      bottomNavigationBar: ServiceVacationBottomButton(
+      bottomNavigationBar: _BlueBottomBar(
         label: 'Continue to sign',
-        onPressed: _allChecked ? _continue : null,
+        onPressed: _continue,
       ),
     );
   }
@@ -362,6 +372,63 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
           ),
           const TextSpan(text: ', and any terms SLT may enforce in future.'),
         ],
+      ),
+    );
+  }
+}
+
+/// Bottom button bar that is always blue, like the UI design.
+class _BlueBottomBar extends StatelessWidget {
+  const _BlueBottomBar({
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: ServiceVacationColors.surface,
+        border: Border(top: BorderSide(color: ServiceVacationColors.divider)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: SizedBox(
+            width: double.infinity,
+            height: 54,
+            child: ElevatedButton(
+              onPressed: onPressed,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ServiceVacationColors.blue,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_forward_rounded, size: 20),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
