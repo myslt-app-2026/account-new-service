@@ -395,7 +395,7 @@ class ServiceVacationSectionHeader extends StatelessWidget {
   }
 }
 
-/// Pinned bottom CTA button in MySLT Action Green (#53D34A).
+/// Pinned bottom CTA button in MySLT Primary Blue (#0055A2).
 class ServiceVacationBottomButton extends StatelessWidget {
   const ServiceVacationBottomButton({
     super.key,
@@ -427,14 +427,14 @@ class ServiceVacationBottomButton extends StatelessWidget {
               height: 54,
               decoration: BoxDecoration(
                 color: enabled
-                    ? ServiceVacationColors.actionGreen
+                    ? ServiceVacationColors.blue
                     : AppColors.textDisabled,
                 borderRadius: BorderRadius.circular(28),
                 boxShadow: enabled
                     ? [
                         BoxShadow(
-                          color: ServiceVacationColors.actionGreen
-                              .withValues(alpha: 0.30),
+                          color: ServiceVacationColors.blue
+                              .withValues(alpha: 0.28),
                           blurRadius: 12,
                           offset: const Offset(0, 5),
                         ),
