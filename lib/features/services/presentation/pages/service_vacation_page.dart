@@ -102,7 +102,7 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
 
   String? _validateEmail(String? value) {
     final text = (value ?? '').trim();
-    if (text.isEmpty) return 'Enter customer email address';
+    if (text.isEmpty) return null;
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
       return 'Enter a valid email address';
     }
@@ -602,7 +602,7 @@ class _EmailInputCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Customer email address',
+                  'Customer email address (optional)',
                   style: AppTextStyles.bodySmall.copyWith(
                     fontSize: 12,
                     color: ServiceVacationColors.textSecondary,
