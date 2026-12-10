@@ -52,6 +52,23 @@ class ServiceVacationDraft {
   final String email;
 }
 
+/// Combined state carried across Steps 4–6 of the Service Vacation flow.
+class ServiceVacationFlowData {
+  const ServiceVacationFlowData({
+    this.draft,
+    this.selectedServices = const [],
+    this.deactivationDate,
+    this.resumeDate,
+    this.outstandingBalance,
+  });
+
+  final ServiceVacationDraft? draft;
+  final List<String> selectedServices;
+  final DateTime? deactivationDate;
+  final DateTime? resumeDate;
+  final double? outstandingBalance;
+}
+
 /// Clean MySLT #0055A2 sub-page header matching the production Complaint bar.
 class ServiceVacationTopBar extends StatelessWidget {
   const ServiceVacationTopBar({

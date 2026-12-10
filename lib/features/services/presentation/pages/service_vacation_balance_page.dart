@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_text_styles.dart';
+import '../../../../core/router/app_router.dart';
 import '../widgets/service_vacation_widgets.dart';
+import 'service_vacation_review_page.dart';
 
 /// Step 4 of 6 for Service Vacation: shows outstanding balance and rental charges.
 class ServiceVacationBalancePage extends StatelessWidget {
@@ -21,12 +24,33 @@ class ServiceVacationBalancePage extends StatelessWidget {
   final double? outstandingBalance;
 
   void _handleContinue(BuildContext context) {
-    // Connect Step 5 - Review & Declaration here.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Continue to declaration'),
-      ),
+    final flowData = ServiceVacationFlowData(
+      draft: draft,
+      selectedServices: selectedServices,
+      deactivationDate: deactivationDate,
+      resumeDate: resumeDate,
+      outstandingBalance: outstandingBalance,
     );
+
+    if (GoRouter.maybeOf(context) != null) {
+      context.push(AppRoutes.serviceVacationReview, extra: flowData);
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ServiceVacationReviewPage(
+            draft: draft,
+            services: selectedServices.isEmpty
+                ? const ['Broadband', 'PEO TV']
+                : selectedServices,
+            deactivationDate: deactivationDate,
+            resumeDate: resumeDate,
+            outstanding: outstandingBalance == null
+                ? null
+                : 'Rs. ${outstandingBalance!.toStringAsFixed(2)}',
+          ),
+        ),
+      );
+    }
   }
 
   @override

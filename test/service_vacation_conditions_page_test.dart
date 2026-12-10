@@ -124,6 +124,12 @@ void main() {
     expect(find.text('ON YOUR NEXT BILL'), findsOneWidget);
     expect(find.text('Monthly rental during vacation'), findsOneWidget);
     expect(find.text('Continue to declaration'), findsOneWidget);
+
+    await tester.tap(find.text('Continue to declaration'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review & declaration'), findsOneWidget);
+    expect(find.text('Step 5 of 6'), findsOneWidget);
   });
 
   testWidgets('allows selecting services to pause in Step 2 of 6',

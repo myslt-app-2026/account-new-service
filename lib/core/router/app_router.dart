@@ -68,30 +68,75 @@ final appRouter = GoRouter(initialLocation: AppRoutes.services, routes: [
  GoRoute(
   path: AppRoutes.serviceVacationReview,
   builder: (context, state) {
-   final draft = state.extra is ServiceVacationDraft ? state.extra as ServiceVacationDraft : null;
+   final flow = state.extra is ServiceVacationFlowData
+       ? state.extra as ServiceVacationFlowData
+       : ServiceVacationFlowData(
+           draft: state.extra is ServiceVacationDraft
+               ? state.extra as ServiceVacationDraft
+               : null,
+         );
+   final balance = flow.outstandingBalance;
    return ServiceVacationReviewPage(
-    draft: draft,
-    // Review -> Sign page
-    onContinue: () => context.push(AppRoutes.serviceVacationSign, extra: draft),
+    draft: flow.draft,
+    services: flow.selectedServices.isEmpty
+        ? const ['Broadband', 'PEO TV']
+        : flow.selectedServices,
+    deactivationDate: flow.deactivationDate,
+    resumeDate: flow.resumeDate,
+    outstanding: balance == null ? null : 'Rs. ${balance.toStringAsFixed(2)}',
+    onContinue: () => context.push(AppRoutes.serviceVacationSign, extra: flow),
    );
   },
  ),
  GoRoute(
   path: AppRoutes.serviceVacationSign,
-  builder: (_, state) => ServiceVacationSignPage(
-   // Sign -> Payment is handled inside the Sign page (context.push).
-   draft: state.extra is ServiceVacationDraft ? state.extra as ServiceVacationDraft : null,
-  ),
+  builder: (context, state) {
+   final flow = state.extra is ServiceVacationFlowData
+       ? state.extra as ServiceVacationFlowData
+       : ServiceVacationFlowData(
+           draft: state.extra is ServiceVacationDraft
+               ? state.extra as ServiceVacationDraft
+               : null,
+         );
+   return ServiceVacationSignPage(
+    draft: flow.draft,
+    onSigned: () => context.push(AppRoutes.serviceVacationPayment, extra: flow),
+   );
+  },
  ),
  GoRoute(
   path: AppRoutes.serviceVacationPayment,
-  builder: (_, state) => ServiceVacationPaymentPage(
-   draft: state.extra is ServiceVacationDraft ? state.extra as ServiceVacationDraft : null,
-  ),
+  builder: (context, state) {
+   final flow = state.extra is ServiceVacationFlowData
+       ? state.extra as ServiceVacationFlowData
+       : ServiceVacationFlowData(
+           draft: state.extra is ServiceVacationDraft
+               ? state.extra as ServiceVacationDraft
+               : null,
+         );
+   return ServiceVacationPaymentPage(
+    draft: flow.draft,
+    outstanding: flow.outstandingBalance,
+    onSubmitted: () =>
+        context.push(AppRoutes.serviceVacationSubmitted, extra: flow),
+   );
+  },
  ),
  GoRoute(
   path: AppRoutes.serviceVacationSubmitted,
-  builder: (_, __) => const ServiceVacationSubmittedPage(),
+  builder: (_, state) {
+   final flow = state.extra is ServiceVacationFlowData
+       ? state.extra as ServiceVacationFlowData
+       : null;
+   return ServiceVacationSubmittedPage(
+    accountNo: flow?.draft?.telephone,
+    services: (flow?.selectedServices.isNotEmpty ?? false)
+        ? flow!.selectedServices
+        : const ['Broadband', 'PEO TV'],
+    deactivationDate: flow?.deactivationDate,
+    resumeDate: flow?.resumeDate,
+   );
+  },
  ),
  // E1: Mobile number not matched (UI page 10).
  // Open it from step 1 with: context.push(AppRoutes.serviceVacationMobileMismatch, extra: draft)
