@@ -23,8 +23,9 @@ class ServiceVacationPeriodPage extends StatefulWidget {
 }
 
 class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
-  late DateTime _startDate;
-  late DateTime _endDate;
+  final _calendarKey = GlobalKey();
+  DateTime? _startDate;
+  DateTime? _endDate;
   late DateTime _displayMonth;
 
   bool _selectingStart = true;
@@ -52,45 +53,39 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
   @override
   void initState() {
     super.initState();
-
-    _startDate = _today;
-    _endDate = _startDate.add(const Duration(days: 90));
-
-    _displayMonth = DateTime(
-      _startDate.year,
-      _startDate.month,
-    );
+    _displayMonth = DateTime(_today.year, _today.month);
   }
 
-  // Maximum vacation period: four calendar months.
-  DateTime get _maxEndDate {
-    final target = DateTime(
-      _startDate.year,
-      _startDate.month + 4,
-      1,
-    );
+  // Maximum vacation period: four calendar months from the selected start date.
+  DateTime? get _maxEndDate {
+    final start = _startDate;
+    if (start == null) return null;
 
-    final lastDay = DateTime(
-      target.year,
-      target.month + 1,
-      0,
-    ).day;
+    final target = DateTime(start.year, start.month + 4, 1);
+    final lastDay = DateTime(target.year, target.month + 1, 0).day;
 
     return DateTime(
       target.year,
       target.month,
-      _startDate.day > lastDay ? lastDay : _startDate.day,
+      start.day > lastDay ? lastDay : start.day,
     );
   }
 
-  int get _selectedDays => _endDate.difference(_startDate).inDays;
+  int get _selectedDays {
+    if (_startDate == null || _endDate == null) return 0;
+    return _endDate!.difference(_startDate!).inDays;
+  }
 
-  int get _maximumDays => _maxEndDate.difference(_startDate).inDays;
+  int get _maximumDays {
+    final start = _startDate;
+    final maxEnd = _maxEndDate;
+    if (start == null || maxEnd == null) return 120;
+    return maxEnd.difference(start).inDays;
+  }
 
   String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
     final month = _months[date.month - 1].substring(0, 3);
-
     return '$day $month ${date.year}';
   }
 
@@ -115,23 +110,56 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
     }
 
     if (!_selectingStart) {
-      return !date.isAfter(_startDate) || date.isAfter(_maxEndDate);
+      final start = _startDate;
+      final maxEnd = _maxEndDate;
+      if (start == null || maxEnd == null) return true;
+      return !date.isAfter(start) || date.isAfter(maxEnd);
     }
 
     return false;
   }
 
+  void _focusCalendarFor({required bool forStart}) {
+    if (!forStart && _startDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a deactivation date first.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      setState(() => _selectingStart = true);
+      return;
+    }
+
+    final targetDate = (forStart ? _startDate : _endDate) ?? _startDate ?? _today;
+    setState(() {
+      _selectingStart = forStart;
+      _displayMonth = DateTime(targetDate.year, targetDate.month);
+    });
+
+    final calContext = _calendarKey.currentContext;
+    if (calContext != null) {
+      Scrollable.ensureVisible(
+        calContext,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
   void _selectDate(DateTime date) {
     if (_isDisabled(date)) return;
 
+    var clearedInvalidEnd = false;
     setState(() {
       if (_selectingStart) {
         _startDate = date;
+        final maxEnd = _maxEndDate!;
 
-        if (!_endDate.isAfter(_startDate) || _endDate.isAfter(_maxEndDate)) {
-          _endDate = _startDate.add(
-            const Duration(days: 1),
-          );
+        if (_endDate != null &&
+            (!_endDate!.isAfter(date) || _endDate!.isAfter(maxEnd))) {
+          _endDate = null;
+          clearedInvalidEnd = true;
         }
 
         _selectingStart = false;
@@ -139,17 +167,41 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
         _endDate = date;
       }
     });
-  }
 
-  void _handleContinue() {
-    if (_selectedDays <= 0 ||
-        _endDate.isAfter(_maxEndDate) ||
-        _startDate.isBefore(_today)) {
+    if (clearedInvalidEnd) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Please select a valid vacation period.',
+            'Previously selected resume date was cleared. Please choose a new resume date.',
           ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  void _handleContinue() {
+    final start = _startDate;
+    final end = _endDate;
+    final maxEnd = _maxEndDate;
+
+    if (start == null || end == null || maxEnd == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select both deactivation and resume dates.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    if (_selectedDays <= 0 || end.isAfter(maxEnd) || start.isBefore(_today)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please select a valid vacation period (up to 4 months).',
+          ),
+          behavior: SnackBarBehavior.floating,
         ),
       );
       return;
@@ -161,8 +213,8 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
         extra: (
           draft: widget.draft,
           selectedServices: widget.selectedServices,
-          deactivationDate: _startDate,
-          resumeDate: _endDate,
+          deactivationDate: start,
+          resumeDate: end,
         ),
       );
     } else {
@@ -171,8 +223,8 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
           builder: (_) => ServiceVacationBalancePage(
             draft: widget.draft,
             selectedServices: widget.selectedServices,
-            deactivationDate: _startDate,
-            resumeDate: _endDate,
+            deactivationDate: start,
+            resumeDate: end,
           ),
         ),
       );
@@ -240,15 +292,7 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
                           title: 'Deactivation date',
                           date: _startDate,
                           selected: _selectingStart,
-                          onTap: () {
-                            setState(() {
-                              _selectingStart = true;
-                              _displayMonth = DateTime(
-                                _startDate.year,
-                                _startDate.month,
-                              );
-                            });
-                          },
+                          onTap: () => _focusCalendarFor(forStart: true),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -257,21 +301,16 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
                           title: 'Resume date',
                           date: _endDate,
                           selected: !_selectingStart,
-                          onTap: () {
-                            setState(() {
-                              _selectingStart = false;
-                              _displayMonth = DateTime(
-                                _endDate.year,
-                                _endDate.month,
-                              );
-                            });
-                          },
+                          onTap: () => _focusCalendarFor(forStart: false),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  _buildCalendar(),
+                  KeyedSubtree(
+                    key: _calendarKey,
+                    child: _buildCalendar(),
+                  ),
                   const SizedBox(height: 16),
                   _buildPeriodSummary(),
                 ],
@@ -290,10 +329,11 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
 
   Widget _buildDateCard({
     required String title,
-    required DateTime date,
+    required DateTime? date,
     required bool selected,
     required VoidCallback onTap,
   }) {
+    final hasDate = date != null;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -321,11 +361,13 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
             ),
             const SizedBox(height: 5),
             Text(
-              _formatDate(date),
+              hasDate ? _formatDate(date) : 'Select date',
               style: AppTextStyles.titleSmall.copyWith(
                 fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: ServiceVacationColors.textPrimary,
+                fontWeight: hasDate ? FontWeight.w700 : FontWeight.w500,
+                color: hasDate
+                    ? ServiceVacationColors.textPrimary
+                    : ServiceVacationColors.textHint,
               ),
             ),
           ],
@@ -432,10 +474,13 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
   }
 
   Widget _buildCalendarDay(DateTime date) {
-    final isStart = _isSameDate(date, _startDate);
-    final isEnd = _isSameDate(date, _endDate);
+    final start = _startDate;
+    final end = _endDate;
+    final isStart = start != null && _isSameDate(date, start);
+    final isEnd = end != null && _isSameDate(date, end);
     final isSelected = isStart || isEnd;
-    final isInRange = date.isAfter(_startDate) && date.isBefore(_endDate);
+    final isInRange =
+        start != null && end != null && date.isAfter(start) && date.isBefore(end);
     final disabled = _isDisabled(date);
 
     Color background = Colors.transparent;
@@ -475,7 +520,10 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
   }
 
   Widget _buildPeriodSummary() {
-    final progress = (_selectedDays / _maximumDays).clamp(0.0, 1.0).toDouble();
+    final maxDays = _maximumDays;
+    final progress = (_startDate != null && _endDate != null && maxDays > 0)
+        ? (_selectedDays / maxDays).clamp(0.0, 1.0).toDouble()
+        : 0.0;
 
     return Container(
       width: double.infinity,

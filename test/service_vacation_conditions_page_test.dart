@@ -112,8 +112,25 @@ void main() {
     expect(find.text('Step 3 of 6'), findsOneWidget);
     expect(find.text('Deactivation date'), findsOneWidget);
     expect(find.text('Resume date'), findsOneWidget);
-    expect(find.text('90 days selected'), findsOneWidget);
+    expect(find.text('Select date'), findsNWidgets(2));
+    expect(find.text('0 days selected'), findsOneWidget);
     expect(find.text('Max 4 months'), findsOneWidget);
+
+    final today = DateTime.now();
+    await tester.tap(find.text('${today.day}').first);
+    await tester.pumpAndSettle();
+
+    if (today.day <= 20) {
+      await tester.tap(find.text('${today.day + 5}').first);
+    } else {
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('5').first);
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select date'), findsNothing);
+    expect(find.text('0 days selected'), findsNothing);
 
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
