@@ -8,7 +8,6 @@ import '../../features/services/presentation/pages/service_vacation_page.dart';
 import '../../features/services/presentation/pages/service_vacation_period_page.dart';
 import '../../features/services/presentation/pages/service_vacation_select_services_page.dart';
 import '../../features/services/presentation/pages/service_vacation_review_page.dart';
-import '../../features/services/presentation/pages/service_vacation_sign_page.dart';
 import '../../features/services/presentation/widgets/service_vacation_widgets.dart';
 import '../../features/services/presentation/pages/transfer_ownership_page.dart';
 import '../../features/services/presentation/pages/additional_request_page.dart';
@@ -18,7 +17,7 @@ import '../../features/services/presentation/pages/service_vacation_submitted_pa
 import '../../features/services/presentation/pages/service_vacation_mobile_mismatch_page.dart';
 
 abstract final class AppRoutes {
- static const services = '/services', home = services, reconnection = '/services/reconnection', relocation = '/services/relocation', serviceVacation = '/services/vacation', serviceVacationApply = '/services/vacation/apply', serviceVacationServices = '/services/vacation/services', serviceVacationPeriod = '/services/vacation/period', serviceVacationBalance = '/services/vacation/balance', serviceVacationReview = '/services/vacation/review', serviceVacationSign = '/services/vacation/sign', serviceVacationPayment = '/services/vacation/payment', serviceVacationSubmitted = '/services/vacation/submitted', serviceVacationMobileMismatch = '/services/vacation/mobile-mismatch', transferOwnership = '/services/transfer-ownership', packageUpgrade = '/packages/upgrade', termination = '/services/termination', refund = '/services/refund', general = '/services/general';
+ static const services = '/services', home = services, reconnection = '/services/reconnection', relocation = '/services/relocation', serviceVacation = '/services/vacation', serviceVacationApply = '/services/vacation/apply', serviceVacationServices = '/services/vacation/services', serviceVacationPeriod = '/services/vacation/period', serviceVacationBalance = '/services/vacation/balance', serviceVacationReview = '/services/vacation/review', serviceVacationPayment = '/services/vacation/payment', serviceVacationSubmitted = '/services/vacation/submitted', serviceVacationMobileMismatch = '/services/vacation/mobile-mismatch', transferOwnership = '/services/transfer-ownership', packageUpgrade = '/packages/upgrade', termination = '/services/termination', refund = '/services/refund', general = '/services/general';
 }
 final appRouter = GoRouter(initialLocation: AppRoutes.services, routes: [
  GoRoute(path: AppRoutes.services, builder: (_, __) => const ServicesPage()),
@@ -84,23 +83,7 @@ final appRouter = GoRouter(initialLocation: AppRoutes.services, routes: [
     deactivationDate: flow.deactivationDate,
     resumeDate: flow.resumeDate,
     outstanding: balance == null ? null : 'Rs. ${balance.toStringAsFixed(2)}',
-    onContinue: () => context.push(AppRoutes.serviceVacationSign, extra: flow),
-   );
-  },
- ),
- GoRoute(
-  path: AppRoutes.serviceVacationSign,
-  builder: (context, state) {
-   final flow = state.extra is ServiceVacationFlowData
-       ? state.extra as ServiceVacationFlowData
-       : ServiceVacationFlowData(
-           draft: state.extra is ServiceVacationDraft
-               ? state.extra as ServiceVacationDraft
-               : null,
-         );
-   return ServiceVacationSignPage(
-    draft: flow.draft,
-    onSigned: () => context.push(AppRoutes.serviceVacationPayment, extra: flow),
+    onContinue: () => context.push(AppRoutes.serviceVacationPayment, extra: flow),
    );
   },
  ),
