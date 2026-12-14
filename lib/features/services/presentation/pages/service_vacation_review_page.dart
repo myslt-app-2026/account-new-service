@@ -90,15 +90,15 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
       cb();
       return;
     }
-    // Inside the app: open page 7 (Sign digitally) and pass the step 1 details.
+    // Inside the app: open Payment and pass the step 1 details.
     if (GoRouter.maybeOf(context) != null) {
-      context.push(AppRoutes.serviceVacationSign, extra: widget.draft);
+      context.push(AppRoutes.serviceVacationPayment, extra: widget.draft);
       return;
     }
     // Preview mode (no router): just show a message.
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Next: Sign digitally (page 7)'),
+        content: Text('Next: Payment'),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -246,7 +246,7 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
         ],
       ),
       bottomNavigationBar: _BlueBottomBar(
-        label: 'Continue to sign',
+        label: 'Continue to payment',
         onPressed: _continue,
       ),
     );
