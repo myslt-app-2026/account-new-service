@@ -120,6 +120,136 @@ class _ServiceVacationConditionsPageState
 
 // ─── OTP popup (bottom sheet) ──────────────────────────────────────────────
 
+/// "Verify it's you" popup. Pops `true` when the code is accepted and `false`
+/// when the user cancels.
+class _LoginOtpSheet extends StatefulWidget {
+  const _LoginOtpSheet({required this.maskedMobile});
+
+  final String maskedMobile;
+
+  @override
+  State<_LoginOtpSheet> createState() => _LoginOtpSheetState();
+}
+
+class _LoginOtpSheetState extends State<_LoginOtpSheet> {
+  final _otp = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _otp.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: ServiceVacationColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      padding: EdgeInsets.fromLTRB(20, 14, 20, 16 + bottomInset),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD0D8E2),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Container(
+                width: 76,
+                height: 76,
+                decoration: const BoxDecoration(
+                  color: ServiceVacationColors.softBlue,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.smartphone_outlined,
+                  size: 36,
+                  color: ServiceVacationColors.blue,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Enter the 6-digit code',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.titleMedium.copyWith(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: ServiceVacationColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Sent to your SLT-registered mobile ${widget.maskedMobile}. Only the registered owner can apply for a Service Vacation.',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontSize: 14,
+                  height: 1.45,
+                  color: ServiceVacationColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 20),
+              _OtpBoxes(
+                controller: _otp,
+                focusNode: _focus,
+                hasError: false,
+                enabled: true,
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ServiceVacationColors.blue,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: Text(
+                    'Verify',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                style: TextButton.styleFrom(
+                  foregroundColor: ServiceVacationColors.textSecondary,
+                  minimumSize: const Size.fromHeight(40),
+                ),
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Six boxes that show the typed digits. A transparent text field sits on top
 /// of them and takes the keyboard input.
 class _OtpBoxes extends StatelessWidget {
