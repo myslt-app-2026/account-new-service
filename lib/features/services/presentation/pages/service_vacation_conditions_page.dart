@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -172,6 +174,10 @@ class _ServiceVacationConditionsPageState
 
 /// "Verify it's you" popup. Pops `true` when the code is accepted and `false`
 /// when the user cancels.
+///
+/// Rules:
+/// - "Resend code" unlocks after a 30 second countdown. Pressing it sends a new
+///   code and starts the countdown again.
 class _LoginOtpSheet extends StatefulWidget {
   const _LoginOtpSheet({required this.maskedMobile});
 
@@ -182,30 +188,62 @@ class _LoginOtpSheet extends StatefulWidget {
 }
 
 class _LoginOtpSheetState extends State<_LoginOtpSheet> {
+  static const _shortWait = 30; // seconds before the next code can be asked
+
   final _otp = TextEditingController();
   final _focus = FocusNode();
+  Timer? _timer;
+  int _seconds = _shortWait;
   bool _busy = false;
   String? _error;
+  String? _notice;
 
   @override
   void initState() {
     super.initState();
     _otp.addListener(() {
-      if (_error != null) setState(() => _error = null);
+      if (_error != null || _notice != null) {
+        setState(() {
+          _error = null;
+          _notice = null;
+        });
+      }
     });
+    // TODO: ask the SLT API to send the first code when the popup opens.
+    _startTimer(_shortWait);
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _otp.dispose();
     _focus.dispose();
     super.dispose();
   }
 
-  /// The line under the boxes: the error message, if any.
-  String get _statusText => _error ?? '';
+  void _startTimer(int seconds) {
+    _timer?.cancel();
+    _seconds = seconds;
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      setState(() {
+        if (_seconds > 0) _seconds--;
+        if (_seconds == 0) t.cancel();
+      });
+    });
+  }
 
-  Color get _statusColor => AppColors.error;
+  String get _countdown =>
+      '${_seconds ~/ 60}:${(_seconds % 60).toString().padLeft(2, '0')}';
+
+  /// The line under the boxes: error or notice.
+  String get _statusText => _error ?? _notice ?? '';
+
+  Color get _statusColor =>
+      _error != null ? AppColors.error : ServiceVacationColors.activeFg;
 
   /// MOCK: any 6-digit code is accepted, except 000000 (use it to test the
   /// wrong code message).
@@ -236,6 +274,18 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
       _busy = false;
       _error = 'Invalid code. Please try again.';
     });
+  }
+
+  void _resend() {
+    if (_seconds > 0) return;
+    // TODO: ask the SLT API to send a new code.
+    _otp.clear();
+    setState(() {
+      _error = null;
+      _notice = 'A new code has been sent';
+    });
+    _startTimer(_shortWait);
+    _focus.requestFocus();
   }
 
   @override
@@ -317,6 +367,45 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
                     color: _statusColor,
                   ),
                 ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Didn't get it? ",
+                    style: AppTextStyles.bodySmall.copyWith(
+                      fontSize: 14,
+                      color: ServiceVacationColors.textSecondary,
+                    ),
+                  ),
+                  if (_seconds > 0)
+                    Text(
+                      'Resend in $_countdown',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: ServiceVacationColors.blue,
+                        decoration: TextDecoration.underline,
+                      ),
+                    )
+                  else
+                    TextButton(
+                      onPressed: _resend,
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(48, 36),
+                        foregroundColor: ServiceVacationColors.blue,
+                      ),
+                      child: const Text(
+                        'Resend code',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 14),
               SizedBox(
