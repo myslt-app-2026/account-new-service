@@ -7,9 +7,21 @@ import '../../../../core/router/app_router.dart';
 import '../widgets/service_vacation_widgets.dart';
 
 /// Intro and conditions screen shown before starting a Service Vacation request.
-class ServiceVacationConditionsPage extends StatelessWidget {
-  const ServiceVacationConditionsPage({super.key});
+class ServiceVacationConditionsPage extends StatefulWidget {
+  const ServiceVacationConditionsPage({super.key, this.registeredMobile});
 
+  /// SLT-registered mobile of the logged-in account. Only used to show the
+  /// masked number, e.g. "07X XXX XX89".
+  /// TODO: pass the real number from the logged-in user.
+  final String? registeredMobile;
+
+  @override
+  State<ServiceVacationConditionsPage> createState() =>
+      _ServiceVacationConditionsPageState();
+}
+
+class _ServiceVacationConditionsPageState
+    extends State<ServiceVacationConditionsPage> {
   static const _conditions = <String>[
     'Only the registered owner can apply. Verification is done with an OTP sent to the SLT-registered mobile number.',
     'Services can be paused for up to 4 months, once a year, and resume automatically on the selected date.',
@@ -18,12 +30,19 @@ class ServiceVacationConditionsPage extends StatelessWidget {
     'A one-time Rs. 500 admin fee + government taxes will be added to the next bill with the voice rental. This fee is not refunded once the vacation starts.',
   ];
 
+  String get _maskedMobile {
+    final m = (widget.registeredMobile ?? '').replaceAll(' ', '');
+    return m.length >= 2
+        ? '07X XXX XX${m.substring(m.length - 2)}'
+        : '07X XXX XXXX';
+  }
+
   void _navigateBack(BuildContext context) {
     if (GoRouter.maybeOf(context)?.canPop() ?? false) {
       context.pop();
     } else if (Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
-    } else {
+    } else if (GoRouter.maybeOf(context) != null) {
       context.go(AppRoutes.services);
     }
   }
