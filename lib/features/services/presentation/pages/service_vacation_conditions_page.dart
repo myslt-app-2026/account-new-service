@@ -57,8 +57,17 @@ class _ServiceVacationConditionsPageState
     final ok = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      isDismissible: false, // tapping outside does not close it
+      enableDrag: false,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) => _LoginOtpSheet(maskedMobile: _maskedMobile),
+      builder: (sheetContext) => PopScope(
+        canPop: false,
+        // Phone back button = Cancel.
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) Navigator.of(sheetContext).pop(false);
+        },
+        child: _LoginOtpSheet(maskedMobile: _maskedMobile),
+      ),
     );
     if (!mounted) return;
     if (ok == true) {
