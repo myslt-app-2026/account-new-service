@@ -8,6 +8,11 @@ import '../../../../core/router/app_router.dart';
 import '../widgets/service_vacation_widgets.dart';
 
 /// Intro and conditions screen shown before starting a Service Vacation request.
+///
+/// When this page opens, a "Verify it's you" OTP popup appears over it. The
+/// OTP goes to the mobile number SLT already has for the logged-in account,
+/// so the user does not type a number. Only after the code is accepted can the
+/// user continue with "Start Application".
 class ServiceVacationConditionsPage extends StatefulWidget {
   const ServiceVacationConditionsPage({super.key, this.registeredMobile});
 
@@ -31,11 +36,36 @@ class _ServiceVacationConditionsPageState
     'A one-time Rs. 500 admin fee + government taxes will be added to the next bill with the voice rental. This fee is not refunded once the vacation starts.',
   ];
 
+  bool _verified = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Open the OTP popup as soon as the page is shown.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showOtpSheet());
+  }
+
   String get _maskedMobile {
     final m = (widget.registeredMobile ?? '').replaceAll(' ', '');
     return m.length >= 2
         ? '07X XXX XX${m.substring(m.length - 2)}'
         : '07X XXX XXXX';
+  }
+
+  Future<void> _showOtpSheet({bool leaveOnCancel = true}) async {
+    if (!mounted) return;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => _LoginOtpSheet(maskedMobile: _maskedMobile),
+    );
+    if (!mounted) return;
+    if (ok == true) {
+      setState(() => _verified = true);
+    } else if (leaveOnCancel) {
+      _navigateBack(context);
+    }
   }
 
   void _navigateBack(BuildContext context) {
@@ -45,6 +75,17 @@ class _ServiceVacationConditionsPageState
       Navigator.of(context).pop();
     } else if (GoRouter.maybeOf(context) != null) {
       context.go(AppRoutes.services);
+    }
+  }
+
+  void _start() {
+    // Not verified yet (e.g. popup was cancelled and the page stayed): ask again.
+    if (!_verified) {
+      _showOtpSheet(leaveOnCancel: false);
+      return;
+    }
+    if (GoRouter.maybeOf(context) != null) {
+      context.push(AppRoutes.serviceVacationApply);
     }
   }
 
@@ -112,7 +153,7 @@ class _ServiceVacationConditionsPageState
       ),
       bottomNavigationBar: ServiceVacationBottomButton(
         label: 'Start Application',
-        onPressed: () => context.push(AppRoutes.serviceVacationApply),
+        onPressed: _start,
       ),
     );
   }
