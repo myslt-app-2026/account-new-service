@@ -176,6 +176,9 @@ class _ServiceVacationConditionsPageState
 /// when the user cancels.
 ///
 /// Rules:
+/// - Each code gives 3 tries. A wrong code shows "2 attempts left", then
+///   "1 attempt left". After the 3rd wrong try the boxes lock and the user
+///   waits a 60 second countdown before "Resend code" unlocks.
 /// - A code is sent when the popup opens (code 1 of 3).
 /// - "Resend code" unlocks after a 30 second countdown, and gives code 2, then
 ///   code 3. Each new code starts a new 30 second countdown.
@@ -207,6 +210,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
   String? _notice;
 
   bool get _limitReached => _codesSent >= _maxCodes;
+  bool get _locked => _attemptsLeft <= 0;
 
   String get _attemptsText =>
       '$_attemptsLeft ${_attemptsLeft == 1 ? 'attempt' : 'attempts'} left';
@@ -254,6 +258,11 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
 
   /// The line under the boxes: error, notice, or which code this is.
   String get _statusText {
+    if (_locked) {
+      return _seconds > 0
+          ? 'Too many wrong attempts. Try again in $_countdown.'
+          : 'Too many wrong attempts. Tap Resend code to get a new code.';
+    }
     if (_error != null) return _error!;
     if (_notice != null) return _notice!;
     if (_limitReached) {
@@ -265,7 +274,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
   }
 
   Color get _statusColor {
-    if (_error != null) return AppColors.error;
+    if (_locked || _error != null) return AppColors.error;
     if (_notice != null) return ServiceVacationColors.activeFg;
     return ServiceVacationColors.textSecondary;
   }
@@ -279,7 +288,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
   }
 
   Future<void> _submit() async {
-    if (_busy) return;
+    if (_busy || _locked) return;
     final code = _otp.text;
     if (code.length != 6) {
       setState(() => _error = 'Please enter the 6-digit code');
@@ -295,17 +304,19 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
     }
 
     final left = _attemptsLeft - 1;
-    if (left <= 0) {
-      Navigator.of(context).pop(false);
-      return;
-    }
-    _otp.clear();
+    _otp.clear(); // clear first, then set the message below
     setState(() {
       _busy = false;
       _attemptsLeft = left;
-      _error =
-          'Invalid code. ${left == 1 ? '1 attempt' : '$left attempts'} left.';
+      _error = left > 0
+          ? 'Invalid code. ${left == 1 ? '1 attempt' : '$left attempts'} left.'
+          : null;
     });
+    // Out of attempts: lock the boxes and start the 60 second wait.
+    if (left <= 0) {
+      _startTimer(_longWait);
+      _focus.unfocus();
+    }
   }
 
   void _resend() {
@@ -386,8 +397,8 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
               _OtpBoxes(
                 controller: _otp,
                 focusNode: _focus,
-                hasError: _error != null,
-                enabled: !_busy,
+                hasError: _error != null || _locked,
+                enabled: !_busy && !_locked,
               ),
               // Always visible: which code this is, or the error / notice.
               Padding(
@@ -398,8 +409,9 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.35,
-                    fontWeight:
-                        _error != null ? FontWeight.w600 : FontWeight.w400,
+                    fontWeight: (_error != null || _locked)
+                        ? FontWeight.w600
+                        : FontWeight.w400,
                     color: _statusColor,
                   ),
                 ),
@@ -448,7 +460,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
                 width: double.infinity,
                 height: 54,
                 child: ElevatedButton(
-                  onPressed: _busy ? null : _submit,
+                  onPressed: (_busy || _locked) ? null : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ServiceVacationColors.blue,
                     foregroundColor: Colors.white,
@@ -463,7 +475,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
                     ),
                   ),
                   child: Text(
-                    _busy ? 'Verifying...' : 'Verify',
+                    _busy ? 'Verifying...' : (_locked ? 'Locked' : 'Verify'),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
