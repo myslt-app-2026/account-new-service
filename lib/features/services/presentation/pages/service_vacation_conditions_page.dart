@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -116,6 +117,110 @@ class _ServiceVacationConditionsPageState
     );
   }
 }
+
+// ─── OTP popup (bottom sheet) ──────────────────────────────────────────────
+
+/// Six boxes that show the typed digits. A transparent text field sits on top
+/// of them and takes the keyboard input.
+class _OtpBoxes extends StatelessWidget {
+  const _OtpBoxes({
+    required this.controller,
+    required this.focusNode,
+    required this.hasError,
+    required this.enabled,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final bool hasError;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final text = value.text;
+        return Stack(
+          children: [
+            Row(
+              children: [
+                for (var i = 0; i < 6; i++)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Container(
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: enabled
+                              ? ServiceVacationColors.surface
+                              : ServiceVacationColors.pageBg,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: hasError
+                                ? AppColors.error
+                                : (i < text.length
+                                    ? ServiceVacationColors.blue
+                                    : ServiceVacationColors.outlineMuted),
+                            width: i < text.length ? 2 : 1.3,
+                          ),
+                        ),
+                        child: Text(
+                          i < text.length ? text[i] : '',
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: ServiceVacationColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: enabled
+                    ? () {
+                        focusNode.requestFocus();
+                        SystemChannels.textInput.invokeMethod('TextInput.show');
+                      }
+                    : null,
+                child: TextField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  enabled: enabled,
+                  autofocus: true,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  enableInteractiveSelection: false,
+                  showCursor: false,
+                  cursorColor: Colors.transparent,
+                  style: const TextStyle(color: Colors.transparent),
+                  decoration: const InputDecoration(
+                    counterText: '',
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    fillColor: Colors.transparent,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ─── Page widgets (unchanged) ──────────────────────────────────────────────
 
 class _HeroOverviewCard extends StatelessWidget {
   const _HeroOverviewCard();
