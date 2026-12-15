@@ -194,17 +194,22 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
   static const _maxCodes = 3; // codes that can be sent in one round
   static const _shortWait = 30; // seconds before the next code can be asked
   static const _longWait = 60; // seconds to wait after the 3rd code
+  static const _maxAttempts = 3; // wrong codes allowed for each sent code
 
   final _otp = TextEditingController();
   final _focus = FocusNode();
   Timer? _timer;
   int _seconds = _shortWait;
   int _codesSent = 1; // the first code is sent when the popup opens
+  int _attemptsLeft = _maxAttempts;
   bool _busy = false;
   String? _error;
   String? _notice;
 
   bool get _limitReached => _codesSent >= _maxCodes;
+
+  String get _attemptsText =>
+      '$_attemptsLeft ${_attemptsLeft == 1 ? 'attempt' : 'attempts'} left';
 
   @override
   void initState() {
@@ -256,7 +261,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
           ? 'All $_maxCodes codes used. You can ask for a new code in $_countdown.'
           : 'You can ask for a new code now.';
     }
-    return 'Code $_codesSent of $_maxCodes';
+    return 'Code $_codesSent of $_maxCodes  •  $_attemptsText';
   }
 
   Color get _statusColor {
@@ -289,10 +294,17 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
       return;
     }
 
+    final left = _attemptsLeft - 1;
+    if (left <= 0) {
+      Navigator.of(context).pop(false);
+      return;
+    }
     _otp.clear();
     setState(() {
       _busy = false;
-      _error = 'Invalid code. Please try again.';
+      _attemptsLeft = left;
+      _error =
+          'Invalid code. ${left == 1 ? '1 attempt' : '$left attempts'} left.';
     });
   }
 
@@ -304,6 +316,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
     final next = _limitReached ? 1 : _codesSent + 1;
     setState(() {
       _codesSent = next;
+      _attemptsLeft = _maxAttempts;
       _error = null;
       _notice = 'A new code has been sent';
     });
