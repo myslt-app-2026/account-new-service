@@ -1,10 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/router/app_router.dart';
 import '../widgets/service_vacation_widgets.dart';
+import 'reconnection_step2_page.dart' show SignaturePainter;
 
 /// Step 5 of 6 for Service Vacation: Review & declaration (UI page 6).
 ///
@@ -57,8 +61,13 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
   ];
 
   final List<bool> _checked = List<bool>.filled(5, false);
+  String _signatureMethod = 'draw';
+  final List<Offset?> _signaturePoints = [];
+  Uint8List? _uploadedSignatureBytes;
 
   bool get _allChecked => _checked.every((c) => c);
+  bool get _hasSignature =>
+      _signaturePoints.any((p) => p != null) || _uploadedSignatureBytes != null;
 
   String _fmt(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')} ${_months[d.month - 1]} ${d.year}';
@@ -73,12 +82,67 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
     }
   }
 
+  Future<void> _pickSignatureImage() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+
+      final bytes = await picked.readAsBytes();
+      if (bytes.lengthInBytes > 5 * 1024 * 1024) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('File size exceeds 5 MB limit.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _uploadedSignatureBytes = bytes;
+        _signaturePoints.clear();
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not pick signature image.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+  void _clearSignature() {
+    setState(() {
+      _signaturePoints.clear();
+      _uploadedSignatureBytes = null;
+    });
+  }
+
   void _continue() {
     // The button is always blue; if a box is not ticked, tell the user.
     if (!_allChecked) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please tick all the declarations to continue'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    if (!_hasSignature) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please provide the registered owner signature'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -108,8 +172,6 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
   Widget build(BuildContext context) {
     final draft = widget.draft;
     final telephone = draft?.telephone ?? '[Telephone No.]';
-    final name = draft?.customerName ?? '[Customer Name]';
-    final nic = draft?.nicOrBr ?? '[NIC No.]';
     final period = (widget.deactivationDate != null && widget.resumeDate != null)
         ? '${_fmt(widget.deactivationDate!)} – ${_fmt(widget.resumeDate!)}'
         : '[Start date] – [End date]';
@@ -224,16 +286,189 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
                             color: ServiceVacationColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        _row('Name', name),
-                        _row('NIC', nic),
-                        const SizedBox(height: 4),
-                        Text(
-                          'You will sign digitally with a one-time code sent to your SLT-registered mobile.',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            fontSize: 13,
-                            color: ServiceVacationColors.textSecondary,
-                            height: 1.4,
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _signatureMethodTab(
+                                label: 'Draw Signature',
+                                icon: Icons.edit_outlined,
+                                selected: _signatureMethod == 'draw',
+                                onTap: () =>
+                                    setState(() => _signatureMethod = 'draw'),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _signatureMethodTab(
+                                label: 'Upload Signature',
+                                icon: Icons.upload_file_outlined,
+                                selected: _signatureMethod == 'upload',
+                                onTap: () =>
+                                    setState(() => _signatureMethod = 'upload'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          height: 180,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: ServiceVacationColors.surface,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: ServiceVacationColors.outlineTile,
+                              width: 1.3,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(13),
+                            child: _signatureMethod == 'draw'
+                                ? Stack(
+                                    children: [
+                                      GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onPanStart: (details) => setState(() {
+                                          _signaturePoints
+                                              .add(details.localPosition);
+                                        }),
+                                        onPanUpdate: (details) => setState(() {
+                                          _signaturePoints
+                                              .add(details.localPosition);
+                                        }),
+                                        onPanEnd: (_) => setState(() {
+                                          _signaturePoints.add(null);
+                                        }),
+                                        child: CustomPaint(
+                                          painter:
+                                              SignaturePainter(_signaturePoints),
+                                          size: Size.infinite,
+                                          child: Center(
+                                            child: _signaturePoints.isEmpty
+                                                ? Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.center,
+                                                    children: [
+                                                      Icon(
+                                                        Icons.edit_note_rounded,
+                                                        color:
+                                                            ServiceVacationColors
+                                                                .textSecondary,
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      Text(
+                                                        'Draw your signature here',
+                                                        style: AppTextStyles
+                                                            .bodySmall
+                                                            .copyWith(
+                                                          fontSize: 13,
+                                                          color:
+                                                              ServiceVacationColors
+                                                                  .textSecondary,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  )
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        bottom: 8,
+                                        right: 8,
+                                        child: OutlinedButton.icon(
+                                          onPressed: _clearSignature,
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor:
+                                                ServiceVacationColors.blue,
+                                            side: const BorderSide(
+                                              color: ServiceVacationColors
+                                                  .outlineMuted,
+                                            ),
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 4,
+                                            ),
+                                          ),
+                                          icon: const Icon(
+                                            Icons.delete_outline_rounded,
+                                            size: 16,
+                                          ),
+                                          label: const Text(
+                                            'Clear',
+                                            style: TextStyle(fontSize: 12),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : Center(
+                                    child: _uploadedSignatureBytes != null
+                                        ? Stack(
+                                            children: [
+                                              Center(
+                                                child: Image.memory(
+                                                  _uploadedSignatureBytes!,
+                                                  fit: BoxFit.contain,
+                                                ),
+                                              ),
+                                              Positioned(
+                                                top: 6,
+                                                right: 6,
+                                                child: TextButton.icon(
+                                                  onPressed: _clearSignature,
+                                                  icon: const Icon(
+                                                    Icons.close_rounded,
+                                                    size: 16,
+                                                  ),
+                                                  label: const Text('Remove'),
+                                                  style: TextButton.styleFrom(
+                                                    foregroundColor:
+                                                        AppColors.error,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        : Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              const Icon(
+                                                Icons.cloud_upload_outlined,
+                                                color:
+                                                    ServiceVacationColors.blue,
+                                                size: 36,
+                                              ),
+                                              const SizedBox(height: 8),
+                                              ElevatedButton(
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor:
+                                                      ServiceVacationColors
+                                                          .blue,
+                                                  foregroundColor: Colors.white,
+                                                  elevation: 0,
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 18,
+                                                    vertical: 8,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
+                                                  ),
+                                                ),
+                                                onPressed: _pickSignatureImage,
+                                                child:
+                                                    const Text('Choose File'),
+                                              ),
+                                            ],
+                                          ),
+                                  ),
                           ),
                         ),
                       ],
@@ -248,6 +483,59 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
       bottomNavigationBar: _BlueBottomBar(
         label: 'Continue to payment',
         onPressed: _continue,
+      ),
+    );
+  }
+
+  Widget _signatureMethodTab({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: selected
+              ? ServiceVacationColors.softBlue
+              : ServiceVacationColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected
+                ? ServiceVacationColors.blue
+                : ServiceVacationColors.outlineMuted,
+            width: selected ? 1.6 : 1.1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: selected
+                  ? ServiceVacationColors.blue
+                  : ServiceVacationColors.textSecondary,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontSize: 12.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected
+                      ? ServiceVacationColors.blue
+                      : ServiceVacationColors.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
