@@ -184,12 +184,58 @@ class _LoginOtpSheet extends StatefulWidget {
 class _LoginOtpSheetState extends State<_LoginOtpSheet> {
   final _otp = TextEditingController();
   final _focus = FocusNode();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _otp.addListener(() {
+      if (_error != null) setState(() => _error = null);
+    });
+  }
 
   @override
   void dispose() {
     _otp.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  /// The line under the boxes: the error message, if any.
+  String get _statusText => _error ?? '';
+
+  Color get _statusColor => AppColors.error;
+
+  /// MOCK: any 6-digit code is accepted, except 000000 (use it to test the
+  /// wrong code message).
+  /// TODO: verify the OTP with the SLT API.
+  Future<bool> _checkCode(String code) async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    return code.length == 6 && code != '000000';
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    final code = _otp.text;
+    if (code.length != 6) {
+      setState(() => _error = 'Please enter the 6-digit code');
+      _focus.requestFocus();
+      return;
+    }
+    setState(() => _busy = true);
+    final ok = await _checkCode(code);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+
+    _otp.clear();
+    setState(() {
+      _busy = false;
+      _error = 'Invalid code. Please try again.';
+    });
   }
 
   @override
@@ -254,25 +300,45 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
               _OtpBoxes(
                 controller: _otp,
                 focusNode: _focus,
-                hasError: false,
-                enabled: true,
+                hasError: _error != null,
+                enabled: !_busy,
+              ),
+              // Always visible: which code this is, or the error / notice.
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(
+                  _statusText,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.35,
+                    fontWeight:
+                        _error != null ? FontWeight.w600 : FontWeight.w400,
+                    color: _statusColor,
+                  ),
+                ),
               ),
               const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
                 height: 54,
                 child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).pop(true),
+                  onPressed: _busy ? null : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ServiceVacationColors.blue,
                     foregroundColor: Colors.white,
+                    disabledBackgroundColor: _busy
+                        ? ServiceVacationColors.blue
+                        : const Color(0xFFC9D0DD),
+                    disabledForegroundColor:
+                        _busy ? Colors.white : const Color(0xFF3E4A5E),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: Text(
-                    'Verify',
+                    _busy ? 'Verifying...' : 'Verify',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -282,7 +348,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
               ),
               const SizedBox(height: 4),
               TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
+                onPressed: _busy ? null : () => Navigator.of(context).pop(false),
                 style: TextButton.styleFrom(
                   foregroundColor: ServiceVacationColors.textSecondary,
                   minimumSize: const Size.fromHeight(40),
