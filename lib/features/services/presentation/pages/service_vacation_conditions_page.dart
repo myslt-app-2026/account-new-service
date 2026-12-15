@@ -176,8 +176,11 @@ class _ServiceVacationConditionsPageState
 /// when the user cancels.
 ///
 /// Rules:
-/// - "Resend code" unlocks after a 30 second countdown. Pressing it sends a new
-///   code and starts the countdown again.
+/// - A code is sent when the popup opens (code 1 of 3).
+/// - "Resend code" unlocks after a 30 second countdown, and gives code 2, then
+///   code 3. Each new code starts a new 30 second countdown.
+/// - After the 3rd code the user must wait a 60 second countdown before
+///   "Resend code" unlocks again. Pressing it starts a fresh round of 3 codes.
 class _LoginOtpSheet extends StatefulWidget {
   const _LoginOtpSheet({required this.maskedMobile});
 
@@ -188,15 +191,20 @@ class _LoginOtpSheet extends StatefulWidget {
 }
 
 class _LoginOtpSheetState extends State<_LoginOtpSheet> {
+  static const _maxCodes = 3; // codes that can be sent in one round
   static const _shortWait = 30; // seconds before the next code can be asked
+  static const _longWait = 60; // seconds to wait after the 3rd code
 
   final _otp = TextEditingController();
   final _focus = FocusNode();
   Timer? _timer;
   int _seconds = _shortWait;
+  int _codesSent = 1; // the first code is sent when the popup opens
   bool _busy = false;
   String? _error;
   String? _notice;
+
+  bool get _limitReached => _codesSent >= _maxCodes;
 
   @override
   void initState() {
@@ -239,11 +247,23 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
   String get _countdown =>
       '${_seconds ~/ 60}:${(_seconds % 60).toString().padLeft(2, '0')}';
 
-  /// The line under the boxes: error or notice.
-  String get _statusText => _error ?? _notice ?? '';
+  /// The line under the boxes: error, notice, or which code this is.
+  String get _statusText {
+    if (_error != null) return _error!;
+    if (_notice != null) return _notice!;
+    if (_limitReached) {
+      return _seconds > 0
+          ? 'All $_maxCodes codes used. You can ask for a new code in $_countdown.'
+          : 'You can ask for a new code now.';
+    }
+    return 'Code $_codesSent of $_maxCodes';
+  }
 
-  Color get _statusColor =>
-      _error != null ? AppColors.error : ServiceVacationColors.activeFg;
+  Color get _statusColor {
+    if (_error != null) return AppColors.error;
+    if (_notice != null) return ServiceVacationColors.activeFg;
+    return ServiceVacationColors.textSecondary;
+  }
 
   /// MOCK: any 6-digit code is accepted, except 000000 (use it to test the
   /// wrong code message).
@@ -280,11 +300,14 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
     if (_seconds > 0) return;
     // TODO: ask the SLT API to send a new code.
     _otp.clear();
+    // After the 60 second wait a new round starts from code 1.
+    final next = _limitReached ? 1 : _codesSent + 1;
     setState(() {
+      _codesSent = next;
       _error = null;
       _notice = 'A new code has been sent';
     });
-    _startTimer(_shortWait);
+    _startTimer(next >= _maxCodes ? _longWait : _shortWait);
     _focus.requestFocus();
   }
 
