@@ -23,7 +23,6 @@ class ServiceVacationPeriodPage extends StatefulWidget {
 }
 
 class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
-  final _calendarKey = GlobalKey();
   DateTime? _startDate;
   DateTime? _endDate;
   late DateTime _displayMonth;
@@ -89,27 +88,18 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
     return '$day $month ${date.year}';
   }
 
-  void _changeMonth(int amount) {
-    setState(() {
-      _displayMonth = DateTime(
-        _displayMonth.year,
-        _displayMonth.month + amount,
-      );
-    });
-  }
-
   bool _isSameDate(DateTime first, DateTime second) {
     return first.year == second.year &&
         first.month == second.month &&
         first.day == second.day;
   }
 
-  bool _isDisabled(DateTime date) {
+  bool _isDisabled(DateTime date, {required bool forStart}) {
     if (date.isBefore(_today)) {
       return true;
     }
 
-    if (!_selectingStart) {
+    if (!forStart) {
       final start = _startDate;
       final maxEnd = _maxEndDate;
       if (start == null || maxEnd == null) return true;
@@ -119,7 +109,7 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
     return false;
   }
 
-  void _focusCalendarFor({required bool forStart}) {
+  Future<void> _openCalendarPicker({required bool forStart}) async {
     if (!forStart && _startDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -137,22 +127,83 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
       _displayMonth = DateTime(targetDate.year, targetDate.month);
     });
 
-    final calContext = _calendarKey.currentContext;
-    if (calContext != null) {
-      Scrollable.ensureVisible(
-        calContext,
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeOut,
-      );
-    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: ServiceVacationColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheetState) {
+          void changeSheetMonth(int amount) {
+            setSheetState(() {
+              _displayMonth = DateTime(
+                _displayMonth.year,
+                _displayMonth.month + amount,
+              );
+            });
+          }
+
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: ServiceVacationColors.divider,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          forStart
+                              ? 'Select deactivation date'
+                              : 'Select resume date',
+                          style: AppTextStyles.titleMedium.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: ServiceVacationColors.headingBlue,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(sheetCtx).pop(),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  _buildCalendar(
+                    forStart: forStart,
+                    onChangeMonth: changeSheetMonth,
+                    onPickDate: (date) {
+                      _selectDate(date, forStart: forStart);
+                      Navigator.of(sheetCtx).pop();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
-  void _selectDate(DateTime date) {
-    if (_isDisabled(date)) return;
+  void _selectDate(DateTime date, {required bool forStart}) {
+    if (_isDisabled(date, forStart: forStart)) return;
 
     var clearedInvalidEnd = false;
     setState(() {
-      if (_selectingStart) {
+      if (forStart) {
         _startDate = date;
         final maxEnd = _maxEndDate!;
 
@@ -292,7 +343,7 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
                           title: 'Deactivation date',
                           date: _startDate,
                           selected: _selectingStart,
-                          onTap: () => _focusCalendarFor(forStart: true),
+                          onTap: () => _openCalendarPicker(forStart: true),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -301,15 +352,10 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
                           title: 'Resume date',
                           date: _endDate,
                           selected: !_selectingStart,
-                          onTap: () => _focusCalendarFor(forStart: false),
+                          onTap: () => _openCalendarPicker(forStart: false),
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 16),
-                  KeyedSubtree(
-                    key: _calendarKey,
-                    child: _buildCalendar(),
                   ),
                   const SizedBox(height: 16),
                   _buildPeriodSummary(),
@@ -376,7 +422,11 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
     );
   }
 
-  Widget _buildCalendar() {
+  Widget _buildCalendar({
+    required bool forStart,
+    required void Function(int) onChangeMonth,
+    required void Function(DateTime) onPickDate,
+  }) {
     final firstDay = DateTime(
       _displayMonth.year,
       _displayMonth.month,
@@ -407,7 +457,7 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                onPressed: () => _changeMonth(-1),
+                onPressed: () => onChangeMonth(-1),
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
               Text(
@@ -418,7 +468,7 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
                 ),
               ),
               IconButton(
-                onPressed: () => _changeMonth(1),
+                onPressed: () => onChangeMonth(1),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ],
@@ -465,7 +515,11 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
                 day,
               );
 
-              return _buildCalendarDay(date);
+              return _buildCalendarDay(
+                date,
+                forStart: forStart,
+                onPickDate: onPickDate,
+              );
             },
           ),
         ],
@@ -473,7 +527,11 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
     );
   }
 
-  Widget _buildCalendarDay(DateTime date) {
+  Widget _buildCalendarDay(
+    DateTime date, {
+    required bool forStart,
+    required void Function(DateTime) onPickDate,
+  }) {
     final start = _startDate;
     final end = _endDate;
     final isStart = start != null && _isSameDate(date, start);
@@ -481,7 +539,7 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
     final isSelected = isStart || isEnd;
     final isInRange =
         start != null && end != null && date.isAfter(start) && date.isBefore(end);
-    final disabled = _isDisabled(date);
+    final disabled = _isDisabled(date, forStart: forStart);
 
     Color background = Colors.transparent;
     Color textColor = ServiceVacationColors.textPrimary;
@@ -501,7 +559,7 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
       borderRadius: BorderRadius.circular(7),
       child: InkWell(
         borderRadius: BorderRadius.circular(7),
-        onTap: disabled ? null : () => _selectDate(date),
+        onTap: disabled ? null : () => onPickDate(date),
         child: Center(
           child: Text(
             '${date.day}',

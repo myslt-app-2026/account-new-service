@@ -117,9 +117,13 @@ void main() {
     expect(find.text('Max 4 months'), findsOneWidget);
 
     final today = DateTime.now();
+    await tester.tap(find.text('Deactivation date'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('${today.day}').first);
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Resume date'));
+    await tester.pumpAndSettle();
     if (today.day <= 20) {
       await tester.tap(find.text('${today.day + 5}').first);
     } else {
