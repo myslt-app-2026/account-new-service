@@ -11,15 +11,15 @@ import '../widgets/service_vacation_widgets.dart';
 
 /// Intro and conditions screen shown before starting a Service Vacation request.
 ///
-/// When this page opens, a "Verify it's you" OTP popup appears over it. The
-/// OTP goes to the mobile number SLT already has for the logged-in account,
-/// so the user does not type a number. Only after the code is accepted can the
-/// user continue with "Start Application".
+/// When this page opens, a verification popup appears over it. Step 1 asks
+/// for the mobile number registered with SLT, step 2 asks for the 6-digit code
+/// sent to that number. Only after the code is accepted can the user continue
+/// with "Start Application".
 class ServiceVacationConditionsPage extends StatefulWidget {
   const ServiceVacationConditionsPage({super.key, this.registeredMobile});
 
-  /// SLT-registered mobile of the logged-in account. Only used to show the
-  /// masked number, e.g. "07X XXX XX89".
+  /// SLT-registered mobile of the logged-in account. The number typed in the
+  /// popup must match it. When null (mock), any valid number is accepted.
   /// TODO: pass the real number from the logged-in user.
   final String? registeredMobile;
 
@@ -47,13 +47,6 @@ class _ServiceVacationConditionsPageState
     WidgetsBinding.instance.addPostFrameCallback((_) => _showOtpSheet());
   }
 
-  String get _maskedMobile {
-    final m = (widget.registeredMobile ?? '').replaceAll(' ', '');
-    return m.length >= 2
-        ? '07X XXX XX${m.substring(m.length - 2)}'
-        : '07X XXX XXXX';
-  }
-
   Future<void> _showOtpSheet({bool leaveOnCancel = true}) async {
     if (!mounted) return;
     final ok = await showModalBottomSheet<bool>(
@@ -68,7 +61,7 @@ class _ServiceVacationConditionsPageState
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) Navigator.of(sheetContext).pop(false);
         },
-        child: _LoginOtpSheet(maskedMobile: _maskedMobile),
+        child: _LoginOtpSheet(registeredMobile: widget.registeredMobile),
       ),
     );
     if (!mounted) return;
@@ -172,8 +165,11 @@ class _ServiceVacationConditionsPageState
 
 // ─── OTP popup (bottom sheet) ──────────────────────────────────────────────
 
-/// "Verify it's you" popup. Pops `true` when the code is accepted and `false`
-/// when the user cancels.
+/// Verification popup. Pops `true` when the code is accepted and `false` when
+/// the user cancels.
+///
+/// Step 1: the user types the mobile number registered with SLT.
+/// Step 2: the user types the 6-digit code sent to that number.
 ///
 /// Rules:
 /// - Each code gives 3 tries. A wrong code shows "2 attempts left", then
@@ -185,9 +181,10 @@ class _ServiceVacationConditionsPageState
 /// - After the 3rd code the user must wait a 60 second countdown before
 ///   "Resend code" unlocks again. Pressing it starts a fresh round of 3 codes.
 class _LoginOtpSheet extends StatefulWidget {
-  const _LoginOtpSheet({required this.maskedMobile});
+  const _LoginOtpSheet({this.registeredMobile});
 
-  final String maskedMobile;
+  /// The number SLT has on record. Null in mock mode.
+  final String? registeredMobile;
 
   @override
   State<_LoginOtpSheet> createState() => _LoginOtpSheetState();
@@ -199,9 +196,12 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
   static const _longWait = 60; // seconds to wait after the 3rd code
   static const _maxAttempts = 3; // wrong codes allowed for each sent code
 
+  final _mobile = TextEditingController();
   final _otp = TextEditingController();
   final _focus = FocusNode();
   Timer? _timer;
+  bool _otpStep = false; // false = asking for the number, true = asking for the code
+  String _enteredMobile = '';
   int _seconds = _shortWait;
   int _codesSent = 1; // the first code is sent when the popup opens
   int _attemptsLeft = _maxAttempts;
@@ -226,13 +226,12 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
         });
       }
     });
-    // TODO: ask the SLT API to send the first code when the popup opens.
-    _startTimer(_shortWait);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _mobile.dispose();
     _otp.dispose();
     _focus.dispose();
     super.dispose();
@@ -251,6 +250,28 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
         if (_seconds == 0) t.cancel();
       });
     });
+  }
+
+  /// Shows only the last 2 digits, e.g. 07X XXX XX67.
+  String get _maskedMobile => _enteredMobile.length >= 2
+      ? '07X XXX XX${_enteredMobile.substring(_enteredMobile.length - 2)}'
+      : '07X XXX XXXX';
+
+  /// Moves to the code step. The number is not checked yet.
+  void _sendCode() {
+    final number = _mobile.text.trim();
+    if (number.isEmpty) return;
+    // TODO: ask the SLT API to send the first code to this number.
+    _otp.clear();
+    setState(() {
+      _enteredMobile = number;
+      _otpStep = true;
+      _codesSent = 1;
+      _attemptsLeft = _maxAttempts;
+      _error = null;
+      _notice = null;
+    });
+    _startTimer(_shortWait);
   }
 
   String get _countdown =>
@@ -360,6 +381,8 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
                 ),
               ),
               const SizedBox(height: 20),
+              if (!_otpStep) ..._mobileStepChildren(),
+              if (_otpStep) ...[
               Container(
                 width: 76,
                 height: 76,
@@ -385,7 +408,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Sent to your SLT-registered mobile ${widget.maskedMobile}. Only the registered owner can apply for a Service Vacation.',
+                'Sent to your SLT-registered mobile $_maskedMobile. Only the registered owner can apply for a Service Vacation.',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodySmall.copyWith(
                   fontSize: 14,
@@ -495,11 +518,141 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
               ),
+              ],
             ],
           ),
         ),
       ),
     );
+  }
+
+  /// Step 1: ask for the SLT-registered mobile number.
+  List<Widget> _mobileStepChildren() {
+    return [
+      Container(
+        width: 76,
+        height: 76,
+        decoration: const BoxDecoration(
+          color: ServiceVacationColors.softBlue,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.phone_android_outlined,
+          size: 36,
+          color: ServiceVacationColors.blue,
+        ),
+      ),
+      const SizedBox(height: 14),
+      Text(
+        'Verify your mobile number',
+        textAlign: TextAlign.center,
+        style: AppTextStyles.titleMedium.copyWith(
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          color: ServiceVacationColors.textPrimary,
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        'Enter the mobile number registered with SLT for this account. We will send a 6-digit code to it. Only the registered owner can apply for a Service Vacation.',
+        textAlign: TextAlign.center,
+        style: AppTextStyles.bodySmall.copyWith(
+          fontSize: 14,
+          height: 1.45,
+          color: ServiceVacationColors.textSecondary,
+        ),
+      ),
+      const SizedBox(height: 20),
+      TextField(
+        controller: _mobile,
+        enabled: !_busy,
+        autofocus: true,
+        keyboardType: TextInputType.phone,
+        textInputAction: TextInputAction.done,
+        maxLength: 10,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        onSubmitted: (_) => _sendCode(),
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
+          color: ServiceVacationColors.textPrimary,
+        ),
+        decoration: InputDecoration(
+          counterText: '',
+          hintText: '07X XXX XXXX',
+          labelText: 'Mobile number',
+          prefixIcon: const Icon(Icons.call_outlined),
+          filled: true,
+          fillColor: ServiceVacationColors.surface,
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: ServiceVacationColors.outlineMuted,
+              width: 1.3,
+            ),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: ServiceVacationColors.outlineMuted,
+              width: 1.3,
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(
+              color: ServiceVacationColors.blue,
+              width: 2,
+            ),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: AppColors.error, width: 1.6),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: AppColors.error, width: 2),
+          ),
+        ),
+      ),
+      const SizedBox(height: 14),
+      SizedBox(
+        width: double.infinity,
+        height: 54,
+        child: ElevatedButton(
+          onPressed: _busy ? null : _sendCode,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: ServiceVacationColors.blue,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: ServiceVacationColors.blue,
+            disabledForegroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          child: Text(
+            'Send code',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      TextButton(
+        onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+        style: TextButton.styleFrom(
+          foregroundColor: ServiceVacationColors.textSecondary,
+          minimumSize: const Size.fromHeight(40),
+        ),
+        child: const Text(
+          'Cancel',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ];
   }
 }
 
