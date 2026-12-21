@@ -1,8 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
@@ -61,13 +58,10 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
   ];
 
   final List<bool> _checked = List<bool>.filled(5, false);
-  String _signatureMethod = 'draw';
   final List<Offset?> _signaturePoints = [];
-  Uint8List? _uploadedSignatureBytes;
 
   bool get _allChecked => _checked.every((c) => c);
-  bool get _hasSignature =>
-      _signaturePoints.any((p) => p != null) || _uploadedSignatureBytes != null;
+  bool get _hasSignature => _signaturePoints.any((p) => p != null);
 
   String _fmt(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')} ${_months[d.month - 1]} ${d.year}';
@@ -82,48 +76,9 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
     }
   }
 
-  Future<void> _pickSignatureImage() async {
-    try {
-      final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        imageQuality: 85,
-      );
-      if (picked == null) return;
-
-      final bytes = await picked.readAsBytes();
-      if (bytes.lengthInBytes > 5 * 1024 * 1024) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('File size exceeds 5 MB limit.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-        return;
-      }
-
-      if (!mounted) return;
-      setState(() {
-        _uploadedSignatureBytes = bytes;
-        _signaturePoints.clear();
-      });
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not pick signature image.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
   void _clearSignature() {
     setState(() {
       _signaturePoints.clear();
-      _uploadedSignatureBytes = null;
     });
   }
 
@@ -287,30 +242,6 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _signatureMethodTab(
-                                label: 'Draw Signature',
-                                icon: Icons.edit_outlined,
-                                selected: _signatureMethod == 'draw',
-                                onTap: () =>
-                                    setState(() => _signatureMethod = 'draw'),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _signatureMethodTab(
-                                label: 'Upload Signature',
-                                icon: Icons.upload_file_outlined,
-                                selected: _signatureMethod == 'upload',
-                                onTap: () =>
-                                    setState(() => _signatureMethod = 'upload'),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
                         Container(
                           height: 180,
                           width: double.infinity,
@@ -324,151 +255,79 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(13),
-                            child: _signatureMethod == 'draw'
-                                ? Stack(
-                                    children: [
-                                      GestureDetector(
-                                        behavior: HitTestBehavior.opaque,
-                                        onPanStart: (details) => setState(() {
-                                          _signaturePoints
-                                              .add(details.localPosition);
-                                        }),
-                                        onPanUpdate: (details) => setState(() {
-                                          _signaturePoints
-                                              .add(details.localPosition);
-                                        }),
-                                        onPanEnd: (_) => setState(() {
-                                          _signaturePoints.add(null);
-                                        }),
-                                        child: CustomPaint(
-                                          painter:
-                                              SignaturePainter(_signaturePoints),
-                                          size: Size.infinite,
-                                          child: Center(
-                                            child: _signaturePoints.isEmpty
-                                                ? Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.center,
-                                                    children: [
-                                                      Icon(
-                                                        Icons.edit_note_rounded,
-                                                        color:
-                                                            ServiceVacationColors
-                                                                .textSecondary,
-                                                      ),
-                                                      const SizedBox(width: 8),
-                                                      Text(
-                                                        'Draw your signature here',
-                                                        style: AppTextStyles
-                                                            .bodySmall
-                                                            .copyWith(
-                                                          fontSize: 13,
-                                                          color:
-                                                              ServiceVacationColors
-                                                                  .textSecondary,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  )
-                                                : null,
-                                          ),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        bottom: 8,
-                                        right: 8,
-                                        child: OutlinedButton.icon(
-                                          onPressed: _clearSignature,
-                                          style: OutlinedButton.styleFrom(
-                                            foregroundColor:
-                                                ServiceVacationColors.blue,
-                                            side: const BorderSide(
-                                              color: ServiceVacationColors
-                                                  .outlineMuted,
-                                            ),
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 4,
-                                            ),
-                                          ),
-                                          icon: const Icon(
-                                            Icons.delete_outline_rounded,
-                                            size: 16,
-                                          ),
-                                          label: const Text(
-                                            'Clear',
-                                            style: TextStyle(fontSize: 12),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : Center(
-                                    child: _uploadedSignatureBytes != null
-                                        ? Stack(
-                                            children: [
-                                              Center(
-                                                child: Image.memory(
-                                                  _uploadedSignatureBytes!,
-                                                  fit: BoxFit.contain,
+                            child: Stack(
+                              children: [
+                                GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onPanStart: (details) => setState(() {
+                                    _signaturePoints.add(details.localPosition);
+                                  }),
+                                  onPanUpdate: (details) => setState(() {
+                                    _signaturePoints.add(details.localPosition);
+                                  }),
+                                  onPanEnd: (_) => setState(() {
+                                    _signaturePoints.add(null);
+                                  }),
+                                  child: CustomPaint(
+                                    painter: SignaturePainter(_signaturePoints),
+                                    size: Size.infinite,
+                                    child: Center(
+                                      child: _signaturePoints.isEmpty
+                                          ? Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  Icons.edit_note_rounded,
+                                                  color: ServiceVacationColors
+                                                      .textSecondary,
                                                 ),
-                                              ),
-                                              Positioned(
-                                                top: 6,
-                                                right: 6,
-                                                child: TextButton.icon(
-                                                  onPressed: _clearSignature,
-                                                  icon: const Icon(
-                                                    Icons.close_rounded,
-                                                    size: 16,
-                                                  ),
-                                                  label: const Text('Remove'),
-                                                  style: TextButton.styleFrom(
-                                                    foregroundColor:
-                                                        AppColors.error,
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  'Draw your signature here',
+                                                  style: AppTextStyles.bodySmall
+                                                      .copyWith(
+                                                    fontSize: 13,
+                                                    color: ServiceVacationColors
+                                                        .textSecondary,
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          )
-                                        : Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              const Icon(
-                                                Icons.cloud_upload_outlined,
-                                                color:
-                                                    ServiceVacationColors.blue,
-                                                size: 36,
-                                              ),
-                                              const SizedBox(height: 8),
-                                              ElevatedButton(
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor:
-                                                      ServiceVacationColors
-                                                          .blue,
-                                                  foregroundColor: Colors.white,
-                                                  elevation: 0,
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                    horizontal: 18,
-                                                    vertical: 8,
-                                                  ),
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                  ),
-                                                ),
-                                                onPressed: _pickSignatureImage,
-                                                child:
-                                                    const Text('Choose File'),
-                                              ),
-                                            ],
-                                          ),
+                                              ],
+                                            )
+                                          : null,
+                                    ),
                                   ),
+                                ),
+                                Positioned(
+                                  bottom: 8,
+                                  right: 8,
+                                  child: OutlinedButton.icon(
+                                    onPressed: _clearSignature,
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor:
+                                          ServiceVacationColors.blue,
+                                      side: const BorderSide(
+                                        color:
+                                            ServiceVacationColors.outlineMuted,
+                                      ),
+                                      visualDensity: VisualDensity.compact,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                    ),
+                                    icon: const Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 16,
+                                    ),
+                                    label: const Text(
+                                      'Clear',
+                                      style: TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -483,59 +342,6 @@ class _ServiceVacationReviewPageState extends State<ServiceVacationReviewPage> {
       bottomNavigationBar: _BlueBottomBar(
         label: 'Continue to payment',
         onPressed: _continue,
-      ),
-    );
-  }
-
-  Widget _signatureMethodTab({
-    required String label,
-    required IconData icon,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? ServiceVacationColors.softBlue
-              : ServiceVacationColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected
-                ? ServiceVacationColors.blue
-                : ServiceVacationColors.outlineMuted,
-            width: selected ? 1.6 : 1.1,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: selected
-                  ? ServiceVacationColors.blue
-                  : ServiceVacationColors.textSecondary,
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodySmall.copyWith(
-                  fontSize: 12.5,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected
-                      ? ServiceVacationColors.blue
-                      : ServiceVacationColors.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
