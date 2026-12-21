@@ -300,6 +300,16 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
     _startTimer(_shortWait);
   }
 
+  void _changeNumber() {
+    _timer?.cancel();
+    _otp.clear();
+    setState(() {
+      _otpStep = false;
+      _error = null;
+      _notice = null;
+    });
+  }
+
   String get _countdown =>
       '${_seconds ~/ 60}:${(_seconds % 60).toString().padLeft(2, '0')}';
 
@@ -533,6 +543,17 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
                 ),
               ),
               const SizedBox(height: 4),
+              TextButton(
+                onPressed: _busy ? null : _changeNumber,
+                style: TextButton.styleFrom(
+                  foregroundColor: ServiceVacationColors.blue,
+                  minimumSize: const Size.fromHeight(40),
+                ),
+                child: const Text(
+                  'Change number',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+              ),
               TextButton(
                 onPressed: _busy ? null : () => Navigator.of(context).pop(false),
                 style: TextButton.styleFrom(
