@@ -202,6 +202,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
   Timer? _timer;
   bool _otpStep = false; // false = asking for the number, true = asking for the code
   String _enteredMobile = '';
+  String? _mobileError;
   int _seconds = _shortWait;
   int _codesSent = 1; // the first code is sent when the popup opens
   int _attemptsLeft = _maxAttempts;
@@ -257,13 +258,38 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
       ? '07X XXX XX${_enteredMobile.substring(_enteredMobile.length - 2)}'
       : '07X XXX XXXX';
 
-  /// Moves to the code step. The number is not checked yet.
-  void _sendCode() {
+  /// MOCK: matches the number given to the page. With no number given, any
+  /// number is "registered" except 0700000000 (use it to test the error).
+  /// TODO: check the number against SLT records with the SLT API.
+  bool _isRegistered(String number) {
+    final reg = widget.registeredMobile?.replaceAll(' ', '');
+    if (reg != null && reg.isNotEmpty) return number == reg;
+    return number != '0700000000';
+  }
+
+  Future<void> _sendCode() async {
+    if (_busy) return;
     final number = _mobile.text.trim();
-    if (number.isEmpty) return;
+    if (!RegExp(r'^07\d{8}$').hasMatch(number)) {
+      setState(() => _mobileError =
+          'Enter a valid 10-digit mobile number, e.g. 0771234567');
+      return;
+    }
+    setState(() => _busy = true);
     // TODO: ask the SLT API to send the first code to this number.
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+    if (!_isRegistered(number)) {
+      setState(() {
+        _busy = false;
+        _mobileError =
+            "This number isn't registered with SLT for this account.";
+      });
+      return;
+    }
     _otp.clear();
     setState(() {
+      _busy = false;
       _enteredMobile = number;
       _otpStep = true;
       _codesSent = 1;
@@ -571,6 +597,9 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
         textInputAction: TextInputAction.done,
         maxLength: 10,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        onChanged: (_) {
+          if (_mobileError != null) setState(() => _mobileError = null);
+        },
         onSubmitted: (_) => _sendCode(),
         style: const TextStyle(
           fontSize: 20,
@@ -582,6 +611,8 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
           counterText: '',
           hintText: '07X XXX XXXX',
           labelText: 'Mobile number',
+          errorText: _mobileError,
+          errorMaxLines: 2,
           prefixIcon: const Icon(Icons.call_outlined),
           filled: true,
           fillColor: ServiceVacationColors.surface,
@@ -635,7 +666,7 @@ class _LoginOtpSheetState extends State<_LoginOtpSheet> {
             ),
           ),
           child: Text(
-            'Send code',
+            _busy ? 'Sending...' : 'Send code',
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
         ),
