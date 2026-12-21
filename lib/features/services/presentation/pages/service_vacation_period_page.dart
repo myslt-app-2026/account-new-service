@@ -534,11 +534,13 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
   }) {
     final start = _startDate;
     final end = _endDate;
-    final isStart = start != null && _isSameDate(date, start);
-    final isEnd = end != null && _isSameDate(date, end);
-    final isSelected = isStart || isEnd;
-    final isInRange =
-        start != null && end != null && date.isAfter(start) && date.isBefore(end);
+    final activeDate = forStart ? start : end;
+    final isSelected = activeDate != null && _isSameDate(date, activeDate);
+    final isInRange = !forStart &&
+        start != null &&
+        end != null &&
+        date.isAfter(start) &&
+        date.isBefore(end);
     final disabled = _isDisabled(date, forStart: forStart);
 
     Color background = Colors.transparent;
