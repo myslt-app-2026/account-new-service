@@ -20,45 +20,32 @@ class ServiceVacationPage extends StatefulWidget {
 class _ServiceVacationPageState extends State<ServiceVacationPage> {
   final _formKey = GlobalKey<FormState>();
   final _detailsKey = GlobalKey();
-  final _verifyKey = GlobalKey();
   final _scrollController = ScrollController();
   final _telephoneController = TextEditingController();
   final _customerNameController = TextEditingController();
   final _addressController = TextEditingController();
   final _nicController = TextEditingController();
-  final _mobileController = TextEditingController();
   final _emailController = TextEditingController();
 
   bool _showErrors = false;
-  bool _isMobileValid = false;
   bool _hasEmailText = false;
 
   @override
   void initState() {
     super.initState();
-    _mobileController.addListener(_onMobileChanged);
     _emailController.addListener(_onEmailChanged);
   }
 
   @override
   void dispose() {
-    _mobileController.removeListener(_onMobileChanged);
     _emailController.removeListener(_onEmailChanged);
     _scrollController.dispose();
     _telephoneController.dispose();
     _customerNameController.dispose();
     _addressController.dispose();
     _nicController.dispose();
-    _mobileController.dispose();
     _emailController.dispose();
     super.dispose();
-  }
-
-  void _onMobileChanged() {
-    final valid = _validateMobile(_mobileController.text) == null;
-    if (valid != _isMobileValid) {
-      setState(() => _isMobileValid = valid);
-    }
   }
 
   void _onEmailChanged() {
@@ -87,11 +74,6 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
     return null;
   }
 
-  String? _validateMobile(String? value) {
-    final normalized = (value ?? '').replaceAll(RegExp(r'[\s\-()]'), '');
-    return mobileValidator(normalized);
-  }
-
   String? _validateNicOrBr(String? value) {
     final text = (value ?? '').trim();
     if (text.isEmpty) return 'Enter NIC or Business Registration number';
@@ -118,8 +100,7 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
           requiredText(_addressController.text, min: 4) != null ||
           _validateNicOrBr(_nicController.text) != null;
 
-      final targetContext =
-          (detailsInvalid ? _detailsKey : _verifyKey).currentContext;
+      final targetContext = detailsInvalid ? _detailsKey.currentContext : null;
       if (targetContext != null) {
         Scrollable.ensureVisible(
           targetContext,
@@ -142,7 +123,7 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
       customerName: _customerNameController.text.trim(),
       address: _addressController.text.trim(),
       nicOrBr: _nicController.text.trim(),
-      mobile: _mobileController.text.trim(),
+      mobile: '',
       email: _emailController.text.trim(),
     );
 
@@ -210,24 +191,6 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
                       validateName: (v) => requiredText(v),
                       validateAddress: (v) => requiredText(v, min: 4),
                       validateNicOrBr: _validateNicOrBr,
-                    ),
-                    const SizedBox(height: 22),
-                    const ServiceVacationSectionHeader(title: "Verify it's you"),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Please enter the mobile number registered with SLT for this connection. For your security, the OTP will be sent only if this number matches SLT records.',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        fontSize: 13,
-                        color: ServiceVacationColors.textSecondary,
-                        height: 1.45,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    _MobileVerifyCard(
-                      key: _verifyKey,
-                      controller: _mobileController,
-                      validator: _validateMobile,
-                      isMobileValid: _isMobileValid,
                     ),
                     const SizedBox(height: 12),
                     _EmailInputCard(
@@ -456,116 +419,6 @@ class _DetailInputRow extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MobileVerifyCard extends StatelessWidget {
-  const _MobileVerifyCard({
-    super.key,
-    required this.controller,
-    required this.validator,
-    required this.isMobileValid,
-  });
-
-  final TextEditingController controller;
-  final String? Function(String?) validator;
-  final bool isMobileValid;
-
-  @override
-  Widget build(BuildContext context) {
-    return _WhiteCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: _FieldIconBadge(icon: Icons.smartphone_rounded),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Registered mobile number',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        fontSize: 12,
-                        color: ServiceVacationColors.textSecondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    TextFormField(
-                      controller: controller,
-                      keyboardType: TextInputType.phone,
-                      validator: validator,
-                      cursorColor: ServiceVacationColors.blue,
-                      style: AppTextStyles.titleSmall.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: ServiceVacationColors.textPrimary,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Enter registered mobile number',
-                        hintStyle: AppTextStyles.bodyMedium.copyWith(
-                          fontSize: 14,
-                          color: ServiceVacationColors.textHint,
-                          fontWeight: FontWeight.w400,
-                        ),
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                        border: InputBorder.none,
-                        errorStyle: const TextStyle(
-                          fontSize: 11.5,
-                          color: AppColors.error,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (isMobileValid) ...[
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(
-                color: ServiceVacationColors.activeBg,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: ServiceVacationColors.activeFg.withValues(alpha: 0.35),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    color: ServiceVacationColors.activeFg,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Mobile number format verified for OTP.',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: ServiceVacationColors.activeFg,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ],
       ),
     );
