@@ -55,19 +55,13 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
     _displayMonth = DateTime(_today.year, _today.month);
   }
 
-  // Maximum vacation period: four calendar months from the selected start date.
+  static const int _maxVacationDays = 120;
+
+  // Maximum vacation period: 120 days from the selected start date.
   DateTime? get _maxEndDate {
     final start = _startDate;
     if (start == null) return null;
-
-    final target = DateTime(start.year, start.month + 4, 1);
-    final lastDay = DateTime(target.year, target.month + 1, 0).day;
-
-    return DateTime(
-      target.year,
-      target.month,
-      start.day > lastDay ? lastDay : start.day,
-    );
+    return DateTime(start.year, start.month, start.day + _maxVacationDays);
   }
 
   int get _selectedDays {
@@ -75,12 +69,7 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
     return _endDate!.difference(_startDate!).inDays;
   }
 
-  int get _maximumDays {
-    final start = _startDate;
-    final maxEnd = _maxEndDate;
-    if (start == null || maxEnd == null) return 120;
-    return maxEnd.difference(start).inDays;
-  }
+  int get _maximumDays => _maxVacationDays;
 
   String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
@@ -250,7 +239,7 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Please select a valid vacation period (up to 4 months).',
+            'Please select a valid vacation period (up to 120 days).',
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -609,7 +598,7 @@ class _ServiceVacationPeriodPageState extends State<ServiceVacationPeriodPage> {
                 ),
               ),
               Text(
-                'Max 4 months',
+                'Max 120 days',
                 style: AppTextStyles.bodySmall.copyWith(
                   color: ServiceVacationColors.textSecondary,
                   fontSize: 12,
