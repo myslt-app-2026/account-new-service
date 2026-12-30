@@ -40,7 +40,6 @@ class ServiceVacationDraft {
     required this.customerName,
     required this.address,
     required this.nicOrBr,
-    required this.mobile,
     required this.email,
   });
 
@@ -48,7 +47,6 @@ class ServiceVacationDraft {
   final String customerName;
   final String address;
   final String nicOrBr;
-  final String mobile;
   final String email;
 }
 

@@ -123,7 +123,6 @@ class _ServiceVacationPageState extends State<ServiceVacationPage> {
       customerName: _customerNameController.text.trim(),
       address: _addressController.text.trim(),
       nicOrBr: _nicController.text.trim(),
-      mobile: '',
       email: _emailController.text.trim(),
     );
 
